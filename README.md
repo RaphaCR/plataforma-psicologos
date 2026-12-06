@@ -1,0 +1,49 @@
+# Plataforma de Psicólogos
+
+Portal de uso exclusivo do psicólogo para organizar o consultório em um só lugar, substituindo planilhas e pastas. Os pacientes não têm acesso. Projeto de estudo em Java.
+
+> Status: em desenvolvimento (estrutura inicial).
+
+## Tecnologias
+
+- Java 21
+- Spring Boot 4 (Web MVC, Thymeleaf, Data JPA, Validation)
+- PostgreSQL
+- Maven
+
+## Como rodar
+
+Pré-requisitos: JDK 21, Maven e PostgreSQL instalados.
+
+1. Crie o banco no PostgreSQL:
+   ```sql
+   CREATE DATABASE plataforma_psicologos;
+   ```
+2. Defina a senha do banco numa variável de ambiente (ela não fica no código):
+   ```powershell
+   $env:DB_PASSWORD = "sua-senha"
+   ```
+   Opcionais: `DB_URL` (padrão `jdbc:postgresql://localhost:5432/plataforma_psicologos`) e `DB_USER` (padrão `postgres`).
+3. Rode:
+   ```bash
+   mvn spring-boot:run
+   ```
+4. Acesse http://localhost:8080
+
+## Estrutura
+
+```
+src/main/java                 → código da aplicação
+src/main/resources/templates  → páginas HTML (Thymeleaf)
+src/main/resources/static     → CSS, imagens e JS
+src/main/resources/application.properties → configuração
+src/test/java                 → testes
+```
+
+## Roadmap
+
+- [ ] Pacientes (cadastro)
+- [ ] Sessões (prontuário)
+- [ ] Agenda
+- [ ] Financeiro
+- [ ] Login
