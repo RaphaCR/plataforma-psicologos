@@ -13,6 +13,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
+import java.util.Locale;
 
 @Entity
 @Table(name = "psicologos")
@@ -64,7 +65,7 @@ public class Psicologo {
     public Psicologo(String nome, String crp, String email) {
         this.nome = nome;
         this.crp = crp;
-        this.email = email;
+        setEmail(email);
     }
 
     public Long getId() {
@@ -91,8 +92,9 @@ public class Psicologo {
         return email;
     }
 
+    // E-mail sempre em minúsculo: o unique do Postgres diferencia maiúsculas (Ana@ ≠ ana@).
     public void setEmail(String email) {
-        this.email = email;
+        this.email = email == null ? null : email.trim().toLowerCase(Locale.ROOT);
     }
 
     public String getTelefone() {
