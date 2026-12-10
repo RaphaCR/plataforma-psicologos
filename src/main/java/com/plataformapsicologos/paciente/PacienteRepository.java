@@ -11,6 +11,8 @@ public interface PacienteRepository extends JpaRepository<Paciente, Long> {
 
     List<Paciente> findByPsicologoIdAndNomeContainingIgnoreCaseOrderByNome(Long psicologoId, String nome);
 
+    boolean existsByPsicologoIdAndCpf(Long psicologoId, String cpf);
+
     // Usar no lugar do findById: filtrar pelo dono impede ver paciente de outro psicólogo.
     Optional<Paciente> findByIdAndPsicologoId(Long id, Long psicologoId);
 }

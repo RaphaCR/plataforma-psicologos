@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Novo paciente</title>
+</head>
+<body>
+    <h1>Novo paciente</h1>
+
+    <form th:action="@{/pacientes}" th:object="${pacienteForm}" method="post">
+        <p>
+            <label for="nome">Nome *</label>
+            <input type="text" th:field="*{nome}">
+            <span th:errors="*{nome}"></span>
+        </p>
+        <p>
+            <label for="cpf">CPF *</label>
+            <input type="text" th:field="*{cpf}" autocomplete="off">
+            <span th:errors="*{cpf}"></span>
+        </p>
+        <p>
+            <label for="email">E-mail</label>
+            <input type="email" th:field="*{email}">
+            <span th:errors="*{email}"></span>
+        </p>
+        <p>
+            <label for="telefone">Telefone</label>
+            <input type="text" th:field="*{telefone}" placeholder="11987654321">
+            <span th:errors="*{telefone}"></span>
+        </p>
+        <p>
+            <label for="dataNascimento">Data de nascimento</label>
+            <input type="date" th:field="*{dataNascimento}">
+            <span th:errors="*{dataNascimento}"></span>
+        </p>
+        <button type="submit">Salvar</button>
+        <a th:href="@{/pacientes}">Cancelar</a>
+    </form>
+</body>
+</html>
