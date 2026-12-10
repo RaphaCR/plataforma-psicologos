@@ -92,7 +92,8 @@ public class Psicologo {
         return email;
     }
 
-    // E-mail sempre em minúsculo: o unique do Postgres diferencia maiúsculas (Ana@ ≠ ana@).
+    // E-mail sempre em minúsculo: o unique do Postgres diferencia maiúsculas (Ana@
+    // ≠ ana@).
     public void setEmail(String email) {
         this.email = email == null ? null : email.trim().toLowerCase(Locale.ROOT);
     }
