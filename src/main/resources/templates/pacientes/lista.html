@@ -2,31 +2,41 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Pacientes</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
 </head>
 <body>
-    <h1>Pacientes</h1>
-    <p><a th:href="@{/pacientes/novo}">Novo paciente</a></p>
+    <nav th:replace="~{fragmentos/menu :: menu}"></nav>
 
-    <form th:action="@{/pacientes}" method="get">
-        <label for="nome">Nome</label>
-        <input type="search" id="nome" name="nome" th:value="${nome}">
-        <button type="submit">Buscar</button>
-    </form>
+    <main>
+        <div class="cabecalho">
+            <h1>Pacientes</h1>
+            <a class="botao" th:href="@{/pacientes/novo}">+ Novo paciente</a>
+        </div>
 
-    <p th:if="${#lists.isEmpty(pacientes)}">Nenhum paciente encontrado.</p>
+        <div class="cartao">
+            <form class="busca" th:action="@{/pacientes}" method="get">
+                <input type="search" name="nome" th:value="${nome}" placeholder="Buscar por nome"
+                       aria-label="Buscar por nome">
+                <button class="botao secundario" type="submit">Buscar</button>
+            </form>
 
-    <table th:unless="${#lists.isEmpty(pacientes)}">
-        <tr>
-            <th>Nome</th>
-            <th>E-mail</th>
-            <th>Telefone</th>
-        </tr>
-        <tr th:each="paciente : ${pacientes}">
-            <td th:text="${paciente.nome}"></td>
-            <td th:text="${paciente.email}"></td>
-            <td th:text="${paciente.telefone}"></td>
-        </tr>
-    </table>
+            <p th:if="${#lists.isEmpty(pacientes)}">Nenhum paciente encontrado.</p>
+
+            <table th:unless="${#lists.isEmpty(pacientes)}">
+                <tr>
+                    <th>Nome</th>
+                    <th>E-mail</th>
+                    <th>Telefone</th>
+                </tr>
+                <tr th:each="paciente : ${pacientes}">
+                    <td th:text="${paciente.nome}"></td>
+                    <td th:text="${paciente.email}"></td>
+                    <td th:text="${paciente.telefone}"></td>
+                </tr>
+            </table>
+        </div>
+    </main>
 </body>
 </html>

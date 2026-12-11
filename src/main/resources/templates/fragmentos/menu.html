@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+    <!-- Menu usado por todas as telas: mude aqui e muda em todas. -->
+    <nav class="menu" th:fragment="menu">
+        <strong>Consultório</strong>
+        <a class="ativo" th:href="@{/pacientes}">Pacientes</a>
+        <span title="Em breve">Sessões</span>
+        <span title="Em breve">Agenda</span>
+        <span title="Em breve">Financeiro</span>
+    </nav>
+</body>
+</html>
