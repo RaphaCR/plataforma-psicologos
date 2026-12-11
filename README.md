@@ -2,12 +2,22 @@
 
 Portal de uso exclusivo do psicólogo para organizar o consultório em um só lugar, substituindo planilhas e pastas. Os pacientes não têm acesso. Projeto de estudo em Java.
 
-> Status: em desenvolvimento (estrutura inicial).
+> Status: em desenvolvimento (etapa 1: pacientes).
+
+## O que já funciona
+
+- Cadastro, busca por nome e edição de pacientes
+- CPF criptografado no banco (AES-256-GCM)
+- Consultas de paciente filtradas pelo psicólogo responsável
+- Proteção contra CSRF nos formulários
+
+> Ainda não há login: rode apenas localmente e com dados fictícios.
 
 ## Tecnologias
 
 - Java 21
 - Spring Boot 4 (Web MVC, Thymeleaf, Data JPA, Validation)
+- Spring Security
 - PostgreSQL
 - Maven
 
@@ -51,7 +61,7 @@ src/test/java                 → testes
 
 ## Roadmap
 
-- [ ] Pacientes (cadastro)
+- [ ] Pacientes (em andamento: falta excluir e observações)
 - [ ] Sessões (prontuário)
 - [ ] Agenda
 - [ ] Financeiro
