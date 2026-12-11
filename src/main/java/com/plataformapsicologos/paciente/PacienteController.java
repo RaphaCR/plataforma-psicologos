@@ -1,11 +1,8 @@
 package com.plataformapsicologos.paciente;
 
-import com.plataformapsicologos.psicologo.PsicologoRepository;
-
 import jakarta.validation.Valid;
 
 import org.springframework.beans.propertyeditors.StringTrimmerEditor;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -17,9 +14,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+// Só traduz HTTP: recebe a requisição, chama o PacienteService e escolhe a página.
+// As regras (CPF repetido, dono do paciente) ficam no service.
 @Controller
 @RequestMapping("/pacientes")
 public class PacienteController {
@@ -27,12 +25,17 @@ public class PacienteController {
     // Provisório até o login: depois o id vem do usuário autenticado.
     private static final Long PSICOLOGO_ID = 1L;
 
-    private final PacienteRepository pacienteRepository;
-    private final PsicologoRepository psicologoRepository;
+    // Valores do filtro da lista (parâmetro "situacao" da URL).
+    private static final String SITUACAO_ATIVOS = "ativos";
+    private static final String SITUACAO_INATIVOS = "inativos";
 
-    public PacienteController(PacienteRepository pacienteRepository, PsicologoRepository psicologoRepository) {
-        this.pacienteRepository = pacienteRepository;
-        this.psicologoRepository = psicologoRepository;
+    private static final String FORMULARIO = "pacientes/formulario";
+    private static final String VOLTAR_PARA_LISTA = "redirect:/pacientes";
+
+    private final PacienteService pacienteService;
+
+    public PacienteController(PacienteService pacienteService) {
+        this.pacienteService = pacienteService;
     }
 
     // Campo deixado em branco vira null, e não texto vazio.
@@ -43,80 +46,76 @@ public class PacienteController {
     }
 
     @GetMapping
-    String listar(@RequestParam(defaultValue = "") String nome, Model model) {
-        model.addAttribute("pacientes",
-                pacienteRepository.findByPsicologoIdAndNomeContainingIgnoreCaseOrderByNome(PSICOLOGO_ID, nome.trim()));
+    String listar(@RequestParam(defaultValue = "") String nome,
+            @RequestParam(defaultValue = SITUACAO_ATIVOS) String situacao, Model model) {
+        // Qualquer valor diferente de "inativos" mostra os ativos: o padrão é o caso do
+        // dia a dia.
+        boolean ativos = !SITUACAO_INATIVOS.equals(situacao);
+        model.addAttribute("pacientes", pacienteService.listar(PSICOLOGO_ID, nome, ativos));
         model.addAttribute("nome", nome);
+        model.addAttribute("situacao", ativos ? SITUACAO_ATIVOS : SITUACAO_INATIVOS);
         return "pacientes/lista";
     }
 
     @GetMapping("/novo")
     String novo(Model model) {
         model.addAttribute("pacienteForm", new PacienteForm());
-        return "pacientes/formulario";
+        return FORMULARIO;
     }
 
     @PostMapping
     String salvar(@Valid @ModelAttribute PacienteForm pacienteForm, BindingResult erros,
             RedirectAttributes redirecionamento) {
         if (erros.hasErrors()) {
-            return "pacientes/formulario";
+            return FORMULARIO;
         }
 
-        Paciente paciente = new Paciente(psicologoRepository.getReferenceById(PSICOLOGO_ID),
-                pacienteForm.getNome(), pacienteForm.getCpf());
-
-        if (pacienteRepository.existsByPsicologoIdAndCpf(PSICOLOGO_ID, paciente.getCpf())) {
-            erros.rejectValue("cpf", "cpf.duplicado", "Já existe um paciente com esse CPF");
-            return "pacientes/formulario";
+        try {
+            pacienteService.cadastrar(PSICOLOGO_ID, pacienteForm);
+        } catch (CpfDuplicadoException e) {
+            erros.rejectValue("cpf", "cpf.duplicado", e.getMessage());
+            return FORMULARIO;
         }
 
-        paciente.setEmail(pacienteForm.getEmail());
-        paciente.setTelefone(pacienteForm.getTelefone());
-        paciente.setDataNascimento(pacienteForm.getDataNascimento());
-        pacienteRepository.save(paciente);
         redirecionamento.addFlashAttribute("sucesso", "Salvo com sucesso!");
-
         // Redireciona para o F5 não cadastrar de novo.
-        return "redirect:/pacientes";
+        return VOLTAR_PARA_LISTA;
     }
 
     @GetMapping("/{id}/editar")
     String editar(@PathVariable Long id, Model model) {
-        model.addAttribute("pacienteForm", PacienteForm.de(buscarDoPsicologo(id)));
+        model.addAttribute("pacienteForm", PacienteForm.de(pacienteService.buscar(PSICOLOGO_ID, id)));
         model.addAttribute("pacienteId", id);
-        return "pacientes/formulario";
+        return FORMULARIO;
     }
 
     @PostMapping("/{id}")
     String atualizar(@PathVariable Long id, @Valid @ModelAttribute PacienteForm pacienteForm,
             BindingResult erros, Model model, RedirectAttributes redirecionamento) {
-        Paciente paciente = buscarDoPsicologo(id);
+        // Confere o dono antes de olhar os erros: paciente alheio dá 404 mesmo com o form inválido.
+        pacienteService.buscar(PSICOLOGO_ID, id);
         model.addAttribute("pacienteId", id);
         if (erros.hasErrors()) {
-            return "pacientes/formulario";
+            return FORMULARIO;
         }
 
-        paciente.setCpf(pacienteForm.getCpf());
-        // IdNot: o próprio paciente não conta como CPF repetido.
-        if (pacienteRepository.existsByPsicologoIdAndCpfAndIdNot(PSICOLOGO_ID, paciente.getCpf(), id)) {
-            erros.rejectValue("cpf", "cpf.duplicado", "Já existe um paciente com esse CPF");
-            return "pacientes/formulario";
+        try {
+            pacienteService.atualizar(PSICOLOGO_ID, id, pacienteForm);
+        } catch (CpfDuplicadoException e) {
+            erros.rejectValue("cpf", "cpf.duplicado", e.getMessage());
+            return FORMULARIO;
         }
 
-        paciente.setNome(pacienteForm.getNome());
-        paciente.setEmail(pacienteForm.getEmail());
-        paciente.setTelefone(pacienteForm.getTelefone());
-        paciente.setDataNascimento(pacienteForm.getDataNascimento());
-        pacienteRepository.save(paciente);
         redirecionamento.addFlashAttribute("sucesso", "Salvo com sucesso!");
-
-        return "redirect:/pacientes";
+        return VOLTAR_PARA_LISTA;
     }
 
-    // Paciente de outro psicólogo responde 404, igual a um que não existe.
-    private Paciente buscarDoPsicologo(Long id) {
-        return pacienteRepository.findByIdAndPsicologoId(id, PSICOLOGO_ID)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    // Muda dados, então é POST (protegido por CSRF). O service busca pelo dono, então
+    // não dá para apagar paciente alheio.
+    @PostMapping("/{id}/excluir")
+    String excluir(@PathVariable Long id, RedirectAttributes redirecionamento) {
+        pacienteService.excluir(PSICOLOGO_ID, id);
+        redirecionamento.addFlashAttribute("sucesso", "Paciente excluído.");
+        return VOLTAR_PARA_LISTA;
     }
 }

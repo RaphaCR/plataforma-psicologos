@@ -20,10 +20,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class PacienteControllerTest {
 
-    // Repositórios falsos: o teste não precisa de banco.
+    // Repositórios falsos: o teste não precisa de banco. O service é o de verdade.
     private final PacienteRepository pacienteRepository = mock(PacienteRepository.class);
+    private final PacienteService pacienteService =
+            new PacienteService(pacienteRepository, mock(PsicologoRepository.class));
     private final MockMvc mockMvc = MockMvcBuilders
-            .standaloneSetup(new PacienteController(pacienteRepository, mock(PsicologoRepository.class)))
+            .standaloneSetup(new PacienteController(pacienteService))
             .build();
 
     @Test
@@ -47,13 +49,13 @@ class PacienteControllerTest {
     void listaSemInformarNome() throws Exception {
         mockMvc.perform(get("/pacientes")).andExpect(status().isOk());
 
-        verify(pacienteRepository).findByPsicologoIdAndNomeContainingIgnoreCaseOrderByNome(1L, "");
+        verify(pacienteRepository).findByPsicologoIdAndAtivoAndNomeContainingIgnoreCaseOrderByNome(1L, true, "");
     }
 
     @Test
     void listaComBuscaVazia() throws Exception {
         mockMvc.perform(get("/pacientes").param("nome", "")).andExpect(status().isOk());
 
-        verify(pacienteRepository).findByPsicologoIdAndNomeContainingIgnoreCaseOrderByNome(1L, "");
+        verify(pacienteRepository).findByPsicologoIdAndAtivoAndNomeContainingIgnoreCaseOrderByNome(1L, true, "");
     }
 }

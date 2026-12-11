@@ -1,7 +1,6 @@
 package com.plataformapsicologos.paciente;
 
 import com.plataformapsicologos.SegurancaConfig;
-import com.plataformapsicologos.psicologo.PsicologoRepository;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,11 +23,9 @@ class PacienteCsrfTest {
     @Autowired
     private MockMvc mockMvc;
 
+    // Este teste só olha o CSRF: o service falso basta.
     @MockitoBean
-    private PacienteRepository pacienteRepository;
-
-    @MockitoBean
-    private PsicologoRepository psicologoRepository;
+    private PacienteService pacienteService;
 
     @Test
     void recusaPostSemToken() throws Exception {

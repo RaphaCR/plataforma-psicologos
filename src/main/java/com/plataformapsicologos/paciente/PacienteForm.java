@@ -33,6 +33,13 @@ public class PacienteForm {
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate dataNascimento;
 
+    @Size(max = Paciente.OBSERVACOES_TAMANHO_MAXIMO,
+            message = "Observações muito longas (máximo " + Paciente.OBSERVACOES_TAMANHO_MAXIMO + " caracteres)")
+    private String observacoes;
+
+    // Só aparece na edição: paciente novo sempre nasce ativo.
+    private boolean ativo = true;
+
     // Preenche o formulário de edição com os dados atuais.
     static PacienteForm de(Paciente paciente) {
         PacienteForm form = new PacienteForm();
@@ -41,6 +48,8 @@ public class PacienteForm {
         form.email = paciente.getEmail();
         form.telefone = paciente.getTelefone();
         form.dataNascimento = paciente.getDataNascimento();
+        form.observacoes = paciente.getObservacoes();
+        form.ativo = paciente.isAtivo();
         return form;
     }
 
@@ -82,5 +91,21 @@ public class PacienteForm {
 
     public void setDataNascimento(LocalDate dataNascimento) {
         this.dataNascimento = dataNascimento;
+    }
+
+    public String getObservacoes() {
+        return observacoes;
+    }
+
+    public void setObservacoes(String observacoes) {
+        this.observacoes = observacoes;
+    }
+
+    public boolean isAtivo() {
+        return ativo;
+    }
+
+    public void setAtivo(boolean ativo) {
+        this.ativo = ativo;
     }
 }

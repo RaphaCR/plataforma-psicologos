@@ -19,6 +19,7 @@ import jakarta.validation.constraints.Past;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.validator.constraints.br.CPF;
 
 import java.time.LocalDate;
@@ -37,6 +38,9 @@ public class Paciente {
     // Telefone só com dígitos, DDD + número (fixo 10, celular 11). Ex.: 11987654321
     public static final String TELEFONE_FORMATO = "\\d{10,11}";
     public static final int TELEFONE_TAMANHO_MAXIMO = 11;
+
+    // Limite do texto digitado (a coluna é TEXT: o valor criptografado fica ~1/3 maior).
+    public static final int OBSERVACOES_TAMANHO_MAXIMO = 5000;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -72,6 +76,20 @@ public class Paciente {
     @Column(name = "data_nascimento")
     private LocalDate dataNascimento;
 
+    // Anotações clínicas: dado de saúde (LGPD, dado sensível). Gravado criptografado,
+    // nunca registrar em log. Sem busca por este campo: o banco só vê texto cifrado.
+    @Size(max = OBSERVACOES_TAMANHO_MAXIMO)
+    @Convert(converter = TextoCriptografadoConverter.class)
+    @Column(columnDefinition = "text")
+    private String observacoes;
+
+    // Inativo = parou de atender, mas o histórico fica. Excluir é só para cadastro errado.
+    // @ColumnDefault: a coluna nasce com DEFAULT true, então pacientes que já estão no banco
+    // ficam ativos (sem isso o PostgreSQL recusa criar coluna NOT NULL numa tabela com linhas).
+    @ColumnDefault("true")
+    @Column(nullable = false)
+    private boolean ativo = true;
+
     // Exigido pelo JPA para montar o objeto a partir do banco; não use no código.
     protected Paciente() {
     }
@@ -102,9 +120,14 @@ public class Paciente {
         return cpf;
     }
 
-    // Guarda sem pontuação, senão o mesmo CPF passaria duas vezes pelo unique.
     public void setCpf(String cpf) {
-        this.cpf = cpf == null ? null : cpf.replaceAll("[.\\-\\s]", "");
+        this.cpf = normalizarCpf(cpf);
+    }
+
+    // Tira a pontuação, senão o mesmo CPF passaria duas vezes pelo unique.
+    // Público para o service comparar CPFs do mesmo jeito que o banco guarda.
+    public static String normalizarCpf(String cpf) {
+        return cpf == null ? null : cpf.replaceAll("[.\\-\\s]", "");
     }
 
     public String getEmail() {
@@ -129,5 +152,21 @@ public class Paciente {
 
     public void setDataNascimento(LocalDate dataNascimento) {
         this.dataNascimento = dataNascimento;
+    }
+
+    public String getObservacoes() {
+        return observacoes;
+    }
+
+    public void setObservacoes(String observacoes) {
+        this.observacoes = observacoes;
+    }
+
+    public boolean isAtivo() {
+        return ativo;
+    }
+
+    public void setAtivo(boolean ativo) {
+        this.ativo = ativo;
     }
 }
