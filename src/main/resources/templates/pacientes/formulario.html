@@ -40,11 +40,35 @@
                 <input type="date" th:field="*{dataNascimento}">
                 <span class="erro" th:errors="*{dataNascimento}"></span>
             </div>
+            <div class="campo">
+                <label for="observacoes">Observações</label>
+                <textarea th:field="*{observacoes}" rows="6" maxlength="5000"></textarea>
+                <small class="dica">Guardadas criptografadas. Não aparecem na busca.</small>
+                <span class="erro" th:errors="*{observacoes}"></span>
+            </div>
+            <!-- Só na edição: paciente novo sempre começa ativo. -->
+            <div class="campo" th:if="${pacienteId != null}">
+                <label class="caixa">
+                    <input type="checkbox" th:field="*{ativo}">
+                    <span>Paciente ativo</span>
+                </label>
+                <small class="dica">Desmarque quando parar de atender. O cadastro continua salvo e aparece em "Inativos".</small>
+            </div>
             <div class="acoes">
-                <button class="botao" type="submit">Salvar</button>
+                <button class="botao cadeado" id="salvar" type="submit" aria-label="Salvar">
+                    <svg class="cadeado-icone" id="cadeado" viewBox="0 0 24 24" aria-hidden="true">
+                        <path class="argola" id="argola" d="M8.5 15V8a3.5 3.5 0 0 1 7 0v2.5"/>
+                        <path class="corpo" id="corpo" fill-rule="evenodd" d="M7.5 10.5h9a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 18v-5a2.5 2.5 0 0 1 2.5-2.5zM12 14.1a1.4 1.4 0 1 0 0 2.8a1.4 1.4 0 1 0 0-2.8z"/>
+                    </svg>
+                    <span class="rotulo" id="rotulo">Salvar</span>
+                </button>
+                <span class="leitor" id="leitor" aria-live="polite"></span>
                 <a class="botao secundario" th:href="@{/pacientes}">Cancelar</a>
             </div>
         </form>
     </main>
+
+    <script th:src="@{/js/mola.js}"></script>
+    <script th:src="@{/js/botao-cadeado.js}"></script>
 </body>
 </html>
