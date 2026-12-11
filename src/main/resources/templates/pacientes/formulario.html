@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Novo paciente</title>
+    <title th:text="${pacienteId == null} ? 'Novo paciente' : 'Editar paciente'">Paciente</title>
     <link rel="stylesheet" th:href="@{/css/estilo.css}">
 </head>
 <body>
@@ -11,10 +11,10 @@
 
     <main>
         <div class="cabecalho">
-            <h1>Novo paciente</h1>
+            <h1 th:text="${pacienteId == null} ? 'Novo paciente' : 'Editar paciente'">Paciente</h1>
         </div>
 
-        <form class="cartao estreito" th:action="@{/pacientes}" th:object="${pacienteForm}" method="post">
+        <form class="cartao estreito" th:action="${pacienteId == null} ? @{/pacientes} : @{/pacientes/{id}(id=${pacienteId})}" th:object="${pacienteForm}" method="post">
             <div class="campo">
                 <label for="nome">Nome *</label>
                 <input type="text" th:field="*{nome}">

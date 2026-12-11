@@ -33,6 +33,17 @@ public class PacienteForm {
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate dataNascimento;
 
+    // Preenche o formulário de edição com os dados atuais.
+    static PacienteForm de(Paciente paciente) {
+        PacienteForm form = new PacienteForm();
+        form.nome = paciente.getNome();
+        form.cpf = paciente.getCpf();
+        form.email = paciente.getEmail();
+        form.telefone = paciente.getTelefone();
+        form.dataNascimento = paciente.getDataNascimento();
+        return form;
+    }
+
     public String getNome() {
         return nome;
     }

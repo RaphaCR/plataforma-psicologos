@@ -168,7 +168,30 @@ button:focus-visible {
     gap: 8px;
 }
 
+/* Aviso de sucesso: aparece no canto e some sozinho. */
+.aviso {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    padding: 14px 20px;
+    border-radius: var(--raio);
+    background: var(--destaque);
+    color: var(--cartao);
+    animation: sumir 0.4s ease 3s forwards;
+}
+
+@keyframes sumir {
+    to {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
+
 /* Tabela */
+td a {
+    color: var(--destaque);
+}
+
 table {
     width: 100%;
     border-collapse: collapse;

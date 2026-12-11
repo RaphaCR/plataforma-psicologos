@@ -10,6 +10,8 @@
     <nav th:replace="~{fragmentos/menu :: menu}"></nav>
 
     <main>
+        <div class="aviso" role="status" th:if="${sucesso}" th:text="${sucesso}"></div>
+
         <div class="cabecalho">
             <h1>Pacientes</h1>
             <a class="botao" th:href="@{/pacientes/novo}">+ Novo paciente</a>
@@ -29,11 +31,13 @@
                     <th>Nome</th>
                     <th>E-mail</th>
                     <th>Telefone</th>
+                    <th></th>
                 </tr>
                 <tr th:each="paciente : ${pacientes}">
                     <td th:text="${paciente.nome}"></td>
                     <td th:text="${paciente.email}"></td>
                     <td th:text="${paciente.telefone}"></td>
+                    <td><a th:href="@{/pacientes/{id}/editar(id=${paciente.id})}">Editar</a></td>
                 </tr>
             </table>
         </div>

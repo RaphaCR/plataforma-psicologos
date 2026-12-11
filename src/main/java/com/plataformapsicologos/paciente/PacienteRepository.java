@@ -13,6 +13,8 @@ public interface PacienteRepository extends JpaRepository<Paciente, Long> {
 
     boolean existsByPsicologoIdAndCpf(Long psicologoId, String cpf);
 
+    boolean existsByPsicologoIdAndCpfAndIdNot(Long psicologoId, String cpf, Long id);
+
     // Usar no lugar do findById: filtrar pelo dono impede ver paciente de outro psicólogo.
     Optional<Paciente> findByIdAndPsicologoId(Long id, Long psicologoId);
 }
