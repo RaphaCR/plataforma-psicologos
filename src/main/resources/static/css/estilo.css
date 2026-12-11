@@ -1,0 +1,234 @@
+/* Paleta: mudar uma cor aqui muda o sistema inteiro. */
+:root {
+    --fundo: #eae0d5;
+    --cartao: #fbf8f5;
+    --destaque: #5e503f;
+    --texto: #2b241c;
+    --texto-suave: #6f6457;
+    --borda: #e8ded2;
+    --suave: #f1e9e0;
+    --erro: #9b2c2c;
+    --raio: 12px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    display: flex;
+    min-height: 100vh;
+    background: var(--fundo);
+    color: var(--texto);
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-size: 0.95rem;
+}
+
+/* Menu lateral */
+.menu {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 220px;
+    flex-shrink: 0;
+    padding: 24px 16px;
+    background: var(--cartao);
+    border-right: 1px solid var(--borda);
+}
+
+h1 {
+    font-size: 1.5rem;
+    font-weight: 500;
+}
+
+.menu strong {
+    font-weight: 600;
+    padding: 0 12px 20px;
+    font-size: 1.1rem;
+}
+
+.menu a,
+.menu span {
+    padding: 10px 12px;
+    border-radius: var(--raio);
+    color: var(--texto);
+    text-decoration: none;
+}
+
+.menu a:hover {
+    background: var(--suave);
+}
+
+.menu a.ativo {
+    background: var(--fundo);
+    color: var(--destaque);
+    font-weight: 600;
+}
+
+.menu span {
+    color: var(--texto-suave);
+    opacity: 0.6;
+}
+
+/* Conteúdo */
+main {
+    flex: 1;
+    min-width: 0;
+    padding: 32px;
+}
+
+.cabecalho {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.cartao {
+    padding: 24px;
+    background: var(--cartao);
+    border-radius: var(--raio);
+    overflow-x: auto;
+}
+
+.estreito {
+    max-width: 560px;
+}
+
+/* Campos e botões */
+input {
+    width: 100%;
+    padding: 10px 16px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: var(--suave);
+    color: var(--texto);
+    font: inherit;
+}
+
+input:focus {
+    background: #fff;
+    border-color: var(--destaque);
+}
+
+a:focus-visible,
+button:focus-visible {
+    outline: 2px solid var(--destaque);
+    outline-offset: 2px;
+}
+
+.botao {
+    display: inline-block;
+    padding: 10px 20px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: var(--destaque);
+    color: var(--cartao);
+    font: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: opacity 0.15s;
+}
+
+.botao:hover {
+    opacity: 0.85;
+}
+
+.botao.secundario {
+    background: var(--suave);
+    color: var(--destaque);
+}
+
+.busca {
+    display: flex;
+    gap: 8px;
+    max-width: 420px;
+    margin-bottom: 20px;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+}
+
+.erro {
+    color: var(--erro);
+    font-size: 0.9rem;
+}
+
+.acoes {
+    display: flex;
+    gap: 8px;
+}
+
+/* Aviso de sucesso: aparece no canto e some sozinho. */
+.aviso {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    padding: 14px 20px;
+    border-radius: var(--raio);
+    background: var(--destaque);
+    color: var(--cartao);
+    animation: sumir 0.4s ease 3s forwards;
+}
+
+@keyframes sumir {
+    to {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
+
+/* Tabela */
+td a {
+    color: var(--destaque);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+th,
+td {
+    padding: 12px;
+    border-bottom: 1px solid var(--borda);
+}
+
+th {
+    color: var(--texto-suave);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: left;
+}
+
+/* Celular: o menu vai para o topo. */
+@media (max-width: 700px) {
+    body {
+        flex-direction: column;
+    }
+
+    .menu {
+        flex-direction: row;
+        width: 100%;
+        padding: 12px;
+        overflow-x: auto;
+    }
+
+    .menu strong {
+        display: none;
+    }
+
+    main {
+        padding: 16px;
+    }
+}

@@ -24,6 +24,15 @@ Pré-requisitos: JDK 21, Maven e PostgreSQL instalados.
    $env:DB_PASSWORD = "sua-senha"
    ```
    Opcionais: `DB_URL` (padrão `jdbc:postgresql://localhost:5432/plataforma_psicologos`) e `DB_USER` (padrão `postgres`).
+   Defina também a chave que criptografa o CPF. Gere **uma única vez** e guarde num gerenciador de senhas: se ela se perder ou mudar, os CPFs já gravados não podem mais ser lidos.
+   ```powershell
+   $b = New-Object byte[] 32
+   [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b)
+   [Convert]::ToBase64String($b)
+   ```
+   ```powershell
+   $env:CPF_CHAVE = "chave-gerada"
+   ```
 3. Rode:
    ```bash
    mvn spring-boot:run
