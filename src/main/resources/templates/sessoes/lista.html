@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sessões</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+    <nav th:replace="~{fragmentos/menu :: menu('sessoes')}"></nav>
+
+    <main>
+        <div class="aviso" role="status" th:if="${sucesso}" th:text="${sucesso}"></div>
+        <p class="alerta" role="alert" th:if="${falha}" th:text="${falha}"></p>
+
+        <div class="cabecalho">
+            <h1>Sessões</h1>
+        </div>
+
+        <form class="busca" th:action="@{/sessoes}" method="get">
+            <input type="search" name="nome" th:value="${nome}" placeholder="Buscar por nome"
+                   aria-label="Buscar por nome">
+            <fieldset class="filtro">
+                <legend class="leitor">Situação</legend>
+                <label>
+                    <input type="radio" name="situacao" value="ativos" th:checked="${situacao == 'ativos'}">
+                    <span>Ativos</span>
+                </label>
+                <label>
+                    <input type="radio" name="situacao" value="inativos" th:checked="${situacao == 'inativos'}">
+                    <span>Inativos</span>
+                </label>
+            </fieldset>
+        </form>
+
+        <!-- Só esta área é trocada pela busca ao vivo (static/js/busca-ao-vivo.js). -->
+        <div id="resultado" aria-live="polite">
+            <p th:if="${#lists.isEmpty(ficharios)}">Nenhum paciente encontrado.</p>
+
+            <!-- <details> já expande e encolhe sozinho, sem JavaScript. -->
+            <details class="cartao ficha" th:each="ficha : ${ficharios}"
+                     th:id="|paciente-${ficha.paciente.id}|" th:open="${ficha.paciente.id == aberto}">
+                <summary th:text="${ficha.paciente.nome}"></summary>
+
+                <section>
+                    <div class="cabecalho">
+                        <h2>Sessões</h2>
+                        <a class="botao" th:if="${ficha.paciente.ativo}"
+                           th:href="@{/sessoes/paciente/{id}/nova(id=${ficha.paciente.id})}">Concluir sessão</a>
+                    </div>
+                    <p class="dica" th:if="${#lists.isEmpty(ficha.sessoes)}">Nenhuma sessão registrada.</p>
+                    <!-- Filtro e ordem rodam no navegador (static/js/filtro-sessoes.js). -->
+                    <div class="filtros-sessao" th:unless="${#lists.isEmpty(ficha.sessoes)}">
+                        <div class="filtro" role="group" aria-label="Filtrar sessões">
+                            <button type="button" data-filtro="todas" aria-pressed="true">Todas</button>
+                            <button type="button" data-filtro="REALIZADA" aria-pressed="false">Realizadas</button>
+                            <button type="button" data-filtro="FALTOU" aria-pressed="false">Faltou</button>
+                            <button type="button" data-filtro="REAGENDADA" aria-pressed="false">Reagendadas</button>
+                            <button type="button" data-filtro="pendentes" aria-pressed="false">Pendentes</button>
+                        </div>
+                    </div>
+                    <p class="dica sem-resultado" hidden>Nenhuma sessão neste filtro.</p>
+                    <table class="sessoes" th:unless="${#lists.isEmpty(ficha.sessoes)}">
+                        <tr>
+                            <th>Nº</th>
+                            <!-- Clicar no título inverte a ordem, como no Explorer do Windows. -->
+                            <th aria-sort="descending">
+                                <button type="button" class="ordenar" data-ordenar>
+                                    Data <span class="seta" aria-hidden="true">▼</span>
+                                </button>
+                            </th>
+                            <th>Situação</th>
+                            <th>Prontuário</th>
+                            <th></th>
+                        </tr>
+                        <!-- A lista vem da mais nova para a mais antiga: a 1ª sessão é a última. -->
+                        <tr th:each="linha, posicao : ${ficha.sessoes}" data-sessao
+                            th:data-status="${linha.sessao.status.name()}"
+                            th:data-pendente="${linha.prontuarioPendente}">
+                            <td th:text="|${posicao.size - posicao.index}º|"></td>
+                            <td th:text="|${#temporals.format(linha.sessao.dataHora, 'dd/MM/yyyy HH:mm')} · ${linha.sessao.duracaoMinutos} min|"></td>
+                            <td th:text="${linha.sessao.status.rotulo}"></td>
+                            <td>
+                                <span class="pendente" th:if="${linha.prontuarioPendente}">Pendente</span>
+                                <div th:each="doc : ${linha.prontuarios}" class="acoes-linha">
+                                    <a th:href="@{/documentos/{id}(id=${doc.id})}" th:text="${doc.nomeOriginal}"></a>
+                                    <form th:action="@{/documentos/{id}/remover(id=${doc.id})}" method="post">
+                                        <button class="link-perigo" type="submit">Remover</button>
+                                    </form>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="acoes-linha">
+                                    <a th:href="@{/sessoes/{id}/editar(id=${linha.sessao.id})}">Editar</a>
+                                    <form th:action="@{/sessoes/{id}/excluir(id=${linha.sessao.id})}" method="post"
+                                          data-confirmar="A sessão será excluída. Isso não pode ser desfeito. O prontuário, se houver, vai para a lixeira."
+                                          data-confirmar-botao="Excluir">
+                                        <button class="link-perigo" type="submit">Excluir</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </section>
+
+                <section>
+                    <h2>Documentação</h2>
+                    <table th:unless="${#lists.isEmpty(ficha.documentos)}">
+                        <tr th:each="doc : ${ficha.documentos}">
+                            <td><a th:href="@{/documentos/{id}(id=${doc.id})}" th:text="${doc.nomeOriginal}"></a></td>
+                            <td th:text="${#temporals.format(doc.criadoEm, 'dd/MM/yyyy')}"></td>
+                            <td>
+                                <form th:action="@{/documentos/{id}/remover(id=${doc.id})}" method="post">
+                                    <button class="link-perigo" type="submit">Remover</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </table>
+                    <form class="importar" th:action="@{/documentos/paciente/{id}(id=${ficha.paciente.id})}"
+                          method="post" enctype="multipart/form-data">
+                        <span class="arquivo">
+                            <input type="file" name="arquivo" accept=".pdf,.docx,.jpg,.jpeg,.png" required
+                                   aria-label="Arquivo">
+                            <span class="arquivo-botao" aria-hidden="true">Selecionar arquivo</span>
+                            <span class="arquivo-nome">Nenhum arquivo selecionado</span>
+                        </span>
+                        <button class="botao secundario" type="submit">Importar</button>
+                    </form>
+                </section>
+
+                <!-- Remover é reversível; só "Apagar de vez" tira o arquivo do disco. -->
+                <details class="lixeira" th:unless="${#lists.isEmpty(ficha.lixeira)}">
+                    <summary th:text="|Lixeira (${#lists.size(ficha.lixeira)})|"></summary>
+                    <table>
+                        <tr th:each="doc : ${ficha.lixeira}">
+                            <td><a th:href="@{/documentos/{id}(id=${doc.id})}" th:text="${doc.nomeOriginal}"></a></td>
+                            <td th:text="|removido em ${#temporals.format(doc.removidoEm, 'dd/MM/yyyy')}|"></td>
+                            <td>
+                                <div class="acoes-linha">
+                                    <form th:action="@{/documentos/{id}/restaurar(id=${doc.id})}" method="post">
+                                        <button class="link" type="submit">Restaurar</button>
+                                    </form>
+                                    <form th:action="@{/documentos/{id}/apagar(id=${doc.id})}" method="post"
+                                          data-confirmar="Este arquivo será apagado de vez. Isso não pode ser desfeito."
+                                          data-confirmar-botao="Apagar de vez">
+                                        <button class="link-perigo" type="submit">Apagar de vez</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </details>
+            </details>
+        </div>
+    </main>
+
+    <script th:src="@{/js/busca-ao-vivo.js}"></script>
+    <script th:src="@{/js/confirmar-envio.js}"></script>
+    <script th:src="@{/js/arquivo.js}"></script>
+    <script th:src="@{/js/filtro-sessoes.js}"></script>
+</body>
+</html>

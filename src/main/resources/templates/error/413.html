@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Arquivo grande demais</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+    <nav th:replace="~{fragmentos/menu :: menu('sessoes')}"></nav>
+
+    <main>
+        <div class="cartao estreito">
+            <h1>Arquivo grande demais</h1>
+            <p>O limite é 10 MB. Nada foi salvo.</p>
+            <p><a class="botao" th:href="@{/sessoes}">Voltar para Sessões</a></p>
+        </div>
+    </main>
+</body>
+</html>

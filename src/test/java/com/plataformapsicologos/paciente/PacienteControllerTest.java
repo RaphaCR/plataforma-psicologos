@@ -1,6 +1,8 @@
 package com.plataformapsicologos.paciente;
 
+import com.plataformapsicologos.documento.DocumentoRepository;
 import com.plataformapsicologos.psicologo.PsicologoRepository;
+import com.plataformapsicologos.sessao.SessaoRepository;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;
@@ -23,7 +25,8 @@ class PacienteControllerTest {
     // Repositórios falsos: o teste não precisa de banco. O service é o de verdade.
     private final PacienteRepository pacienteRepository = mock(PacienteRepository.class);
     private final PacienteService pacienteService =
-            new PacienteService(pacienteRepository, mock(PsicologoRepository.class));
+            new PacienteService(pacienteRepository, mock(PsicologoRepository.class),
+                    mock(SessaoRepository.class), mock(DocumentoRepository.class));
     private final MockMvc mockMvc = MockMvcBuilders
             .standaloneSetup(new PacienteController(pacienteService))
             .build();

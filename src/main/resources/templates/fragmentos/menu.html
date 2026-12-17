@@ -2,10 +2,10 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <body>
     <!-- Menu usado por todas as telas: mude aqui e muda em todas. -->
-    <nav class="menu" th:fragment="menu">
+    <nav class="menu" th:fragment="menu(aba)">
         <strong>Consultório</strong>
-        <a class="ativo" th:href="@{/pacientes}">Pacientes</a>
-        <span title="Em breve">Sessões</span>
+        <a th:classappend="${aba == 'pacientes'} ? 'ativo'" th:href="@{/pacientes}">Pacientes</a>
+        <a th:classappend="${aba == 'sessoes'} ? 'ativo'" th:href="@{/sessoes}">Sessões</a>
         <span title="Em breve">Agenda</span>
         <span title="Em breve">Financeiro</span>
     </nav>

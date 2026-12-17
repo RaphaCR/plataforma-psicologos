@@ -2,7 +2,7 @@
 
 Portal de uso exclusivo do psicólogo para organizar o consultório em um só lugar, substituindo planilhas e pastas. Os pacientes não têm acesso. Projeto de estudo em Java.
 
-> Status: em desenvolvimento. Etapa 1 (pacientes) concluída.
+> Status: em desenvolvimento. Etapas 1 (pacientes) e 2 (sessões) concluídas.
 
 ## O que já funciona
 
@@ -11,6 +11,11 @@ Portal de uso exclusivo do psicólogo para organizar o consultório em um só lu
 - Busca por nome que atualiza a lista enquanto você digita
 - Atalho na lista para abrir a conversa no WhatsApp Web
 - Observações por paciente
+- Aba Sessões com um fichário por paciente, que expande e encolhe
+- Conclusão de sessão com o prontuário importado do computador
+- Documentação do paciente (contrato, testes e outros)
+- Arquivos PDF, DOCX, JPG e PNG de até 10 MB, criptografados no disco
+- Paciente com sessões ou documentos não pode ser excluído, só inativado
 - CPF e observações criptografados no banco (AES-256-GCM)
 - Consultas de paciente filtradas pelo psicólogo responsável
 - Proteção contra CSRF nos formulários
@@ -54,6 +59,8 @@ Pré-requisitos: JDK 21, Maven e PostgreSQL instalados.
    ```
 4. Acesse http://localhost:8080
 
+Os arquivos importados ficam em `plataforma-psicologos-arquivos`, na sua pasta de usuário (mude com `ARQUIVOS_PASTA`). O backup precisa de **três coisas**: o banco, essa pasta e a chave.
+
 Para mudar os dados do psicólogo padrão (provisório até o login), use `PSICOLOGO_NOME`, `PSICOLOGO_CRP` e `PSICOLOGO_EMAIL`.
 
 ## Testes
@@ -75,7 +82,7 @@ src/test/java                 → testes
 ## Roadmap
 
 - [x] Pacientes
-- [ ] Sessões (prontuário)
+- [x] Sessões (prontuário)
 - [ ] Agenda
 - [ ] Financeiro
 - [ ] Login

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo}">Sessão</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+    <nav th:replace="~{fragmentos/menu :: menu('sessoes')}"></nav>
+
+    <main>
+        <div class="cabecalho">
+            <div>
+                <h1 th:text="${titulo}"></h1>
+                <p class="dica" th:text="${paciente.nome}"></p>
+            </div>
+        </div>
+
+        <form class="cartao estreito" th:action="@{${acao}}" th:object="${sessaoForm}" method="post"
+              enctype="multipart/form-data">
+            <div class="campo">
+                <label for="dataHora">Data e hora</label>
+                <input type="datetime-local" th:field="*{dataHora}" required>
+                <span class="erro" th:errors="*{dataHora}"></span>
+            </div>
+            <div class="campo">
+                <label for="duracaoMinutos">Duração (minutos)</label>
+                <input type="number" th:field="*{duracaoMinutos}" min="1" max="480" required>
+                <span class="erro" th:errors="*{duracaoMinutos}"></span>
+            </div>
+            <div class="campo">
+                <label for="status">Situação</label>
+                <select th:field="*{status}">
+                    <option th:each="s : ${statusPossiveis}" th:value="${s.name()}" th:text="${s.rotulo}"></option>
+                </select>
+            </div>
+            <div class="campo">
+                <label for="prontuario">Prontuário (opcional)</label>
+                <span class="arquivo">
+                    <input type="file" id="prontuario" name="prontuario" accept=".pdf,.docx,.jpg,.jpeg,.png">
+                    <span class="arquivo-botao" aria-hidden="true">Selecionar arquivo</span>
+                    <span class="arquivo-nome">Nenhum arquivo selecionado</span>
+                </span>
+                <span class="dica">PDF, DOCX, JPG ou PNG, até 10 MB. Se ficar para depois, a sessão aparece como pendente.</span>
+                <span class="erro" th:if="${erroArquivo}" th:text="${erroArquivo}"></span>
+            </div>
+            <div class="acoes">
+                <button class="botao" type="submit">Salvar</button>
+                <a class="botao secundario" th:href="@{${voltar}}">Cancelar</a>
+            </div>
+        </form>
+    </main>
+
+    <script th:src="@{/js/arquivo.js}"></script>
+</body>
+</html>
