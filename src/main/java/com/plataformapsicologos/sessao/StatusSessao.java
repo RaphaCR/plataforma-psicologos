@@ -4,7 +4,7 @@ package com.plataformapsicologos.sessao;
 public enum StatusSessao {
     REALIZADA("Realizada"),
     FALTOU("Faltou"),
-    CANCELADA("Cancelada");
+    REAGENDADA("Reagendada");
 
     private final String rotulo;
 
