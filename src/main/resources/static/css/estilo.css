@@ -604,3 +604,24 @@ select:focus {
     font-size: 0.9rem;
     cursor: pointer;
 }
+
+/* Título "Data" clicável: parece texto de cabeçalho, com a seta da ordem ao lado. */
+.ordenar {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.ordenar:hover {
+    color: var(--destaque);
+}
+
+.ordenar .seta {
+    font-size: 0.7rem;
+}

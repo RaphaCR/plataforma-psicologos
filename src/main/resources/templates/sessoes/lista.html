@@ -58,13 +58,17 @@
                             <button type="button" data-filtro="REAGENDADA" aria-pressed="false">Reagendadas</button>
                             <button type="button" data-filtro="pendentes" aria-pressed="false">Pendentes</button>
                         </div>
-                        <button type="button" class="botao secundario" data-ordenar>Mais recentes primeiro</button>
                     </div>
                     <p class="dica sem-resultado" hidden>Nenhuma sessão neste filtro.</p>
                     <table class="sessoes" th:unless="${#lists.isEmpty(ficha.sessoes)}">
                         <tr>
                             <th>Nº</th>
-                            <th>Data</th>
+                            <!-- Clicar no título inverte a ordem, como no Explorer do Windows. -->
+                            <th aria-sort="descending">
+                                <button type="button" class="ordenar" data-ordenar>
+                                    Data <span class="seta" aria-hidden="true">▼</span>
+                                </button>
+                            </th>
                             <th>Situação</th>
                             <th>Prontuário</th>
                             <th></th>

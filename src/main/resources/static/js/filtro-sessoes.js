@@ -1,4 +1,4 @@
-// Filtra por situação e inverte a ordem por data das sessões de uma ficha.
+// Filtra por situação e, ao clicar no título "Data", inverte a ordem das sessões de uma ficha.
 (() => {
     // Escuta o documento inteiro porque a busca ao vivo troca as fichas.
     document.addEventListener('click', e => {
@@ -10,8 +10,11 @@
         if (botao.matches('[data-ordenar]')) {
             const corpo = linhas[0].parentElement;
             linhas.reverse().forEach(linha => corpo.appendChild(linha));
-            const antigas = botao.classList.toggle('antigas');
-            botao.textContent = antigas ? 'Mais antigas primeiro' : 'Mais recentes primeiro';
+            // ▼ mais recentes primeiro (padrão), ▲ mais antigas primeiro.
+            const titulo = botao.closest('th');
+            const crescente = titulo.getAttribute('aria-sort') !== 'ascending';
+            titulo.setAttribute('aria-sort', crescente ? 'ascending' : 'descending');
+            botao.querySelector('.seta').textContent = crescente ? '▲' : '▼';
             return;
         }
 
