@@ -23,12 +23,24 @@
             if (!resposta.ok) return;
             const pagina = new DOMParser().parseFromString(await resposta.text(), 'text/html');
             const novo = pagina.getElementById('resultado');
-            if (novo) resultado.replaceChildren(...novo.childNodes);
+            if (novo) {
+                manterOsQueJaEstavam(novo);
+                resultado.replaceChildren(...novo.childNodes);
+            }
             // O F5 e o botão voltar mantêm o que está digitado, sem empilhar histórico.
             history.replaceState(null, '', url.search ? url.pathname + url.search : url.pathname);
         } catch (erro) {
             if (erro.name !== 'AbortError') console.error('Falha na busca ao vivo');
         }
+    }
+
+    // Um item que continua no resultado (mesmo id) fica com o elemento atual da tela:
+    // a ficha aberta, o filtro escolhido e o arquivo já selecionado não se perdem.
+    function manterOsQueJaEstavam(novo) {
+        novo.querySelectorAll('[id]').forEach(item => {
+            const atual = document.getElementById(item.id);
+            if (atual && resultado.contains(atual)) item.replaceWith(atual);
+        });
     }
 
     // Digitando: espera parar. Trocando o filtro: busca na hora.

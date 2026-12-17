@@ -7,10 +7,11 @@
     <link rel="stylesheet" th:href="@{/css/estilo.css}">
 </head>
 <body>
-    <nav th:replace="~{fragmentos/menu :: menu}"></nav>
+    <nav th:replace="~{fragmentos/menu :: menu('pacientes')}"></nav>
 
     <main>
         <div class="aviso" role="status" th:if="${sucesso}" th:text="${sucesso}"></div>
+        <p class="alerta" role="alert" th:if="${falha}" th:text="${falha}"></p>
 
         <div class="cabecalho">
             <h1>Pacientes</h1>
