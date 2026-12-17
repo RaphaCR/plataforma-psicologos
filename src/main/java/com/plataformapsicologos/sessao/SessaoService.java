@@ -44,13 +44,14 @@ public class SessaoService {
         this.pacienteService = pacienteService;
     }
 
-    // Roda a cada tecla da busca ao vivo: carrega (e descriptografa) só o que vai aparecer.
+    // Roda a cada tecla da busca ao vivo: carrega (e descriptografa) só o que vai
+    // aparecer.
     public List<Fichario> ficharios(Long psicologoId, String nome, boolean ativos) {
         List<Paciente> pacientes = pacienteService.listar(psicologoId, nome, ativos);
         if (pacientes.isEmpty()) {
             return List.of();
         }
-        List<Long> ids = pacientes.stream().map(Paciente::getId).toList();
+        List<Long> ids = pacientes.stream().map(paciente -> paciente.getId()).toList();
         List<Sessao> sessoes = sessaoRepository.findByPacienteIdInOrderByDataHoraDesc(ids);
         List<Documento> documentos = documentoRepository.findByPacienteIdInOrderByCriadoEmDesc(ids);
 
@@ -59,13 +60,14 @@ public class SessaoService {
         Map<Long, List<Documento>> prontuariosPorSessao = documentos.stream()
                 .filter(d -> !d.isNaLixeira() && d.getSessao() != null)
                 .collect(Collectors.groupingBy(d -> d.getSessao().getId()));
-        // Sem sessão: contrato, teste... e prontuário restaurado de uma sessão excluída.
+        // Sem sessão: contrato, teste... e prontuário restaurado de uma sessão
+        // excluída.
         Map<Long, List<Documento>> documentacaoPorPaciente = documentos.stream()
                 .filter(d -> !d.isNaLixeira() && d.getSessao() == null)
                 .collect(Collectors.groupingBy(d -> d.getPaciente().getId()));
         Map<Long, List<Documento>> lixeiraPorPaciente = documentos.stream()
-                .filter(Documento::isNaLixeira)
-                .sorted(Comparator.comparing(Documento::getRemovidoEm).reversed())
+                .filter(documento -> documento.isNaLixeira())
+                .sorted(Comparator.comparing((Documento documento) -> documento.getRemovidoEm()).reversed())
                 .collect(Collectors.groupingBy(d -> d.getPaciente().getId()));
 
         return pacientes.stream()
@@ -81,7 +83,8 @@ public class SessaoService {
     public Sessao buscar(Long psicologoId, Long id) {
         Sessao sessao = sessaoRepository.findByIdAndPacientePsicologoId(id, psicologoId)
                 .orElseThrow(SessaoNaoEncontradaException::new);
-        // Carrega o paciente aqui: a tela usa o nome e não há sessão do JPA lá (open-in-view=false).
+        // Carrega o paciente aqui: a tela usa o nome e não há sessão do JPA lá
+        // (open-in-view=false).
         sessao.getPaciente().getNome();
         return sessao;
     }
@@ -95,7 +98,8 @@ public class SessaoService {
         return paciente;
     }
 
-    // O prontuário é opcional. Se for inválido, a sessão também não é salva (transação).
+    // O prontuário é opcional. Se for inválido, a sessão também não é salva
+    // (transação).
     @Transactional(rollbackFor = Exception.class)
     public Sessao concluir(Long psicologoId, Long pacienteId, SessaoForm form, MultipartFile prontuario) {
         Paciente paciente = pacienteParaNovaSessao(psicologoId, pacienteId);
@@ -113,7 +117,8 @@ public class SessaoService {
         return sessao;
     }
 
-    // Para corrigir lançamento errado. O prontuário não some: vai para a lixeira do fichário.
+    // Para corrigir lançamento errado. O prontuário não some: vai para a lixeira do
+    // fichário.
     @Transactional
     public Paciente excluir(Long psicologoId, Long id) {
         Sessao sessao = buscar(psicologoId, id);

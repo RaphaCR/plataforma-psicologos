@@ -82,7 +82,7 @@ public class DocumentoService {
     // Antes de excluir uma sessão: o prontuário dela vai para a lixeira em vez de sumir.
     @Transactional
     public void soltarDaSessao(Long sessaoId) {
-        documentoRepository.findBySessaoId(sessaoId).forEach(Documento::soltarDaSessao);
+        documentoRepository.findBySessaoId(sessaoId).forEach(documento -> documento.soltarDaSessao());
     }
 
     private Documento buscar(Long psicologoId, Long id) {
