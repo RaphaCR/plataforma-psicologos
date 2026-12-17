@@ -20,6 +20,7 @@ Portal de uso exclusivo do psicólogo para organizar o consultório em um só lu
 - Consultas de paciente filtradas pelo psicólogo responsável
 - Proteção contra CSRF nos formulários
 - Aplicação acessível só pelo próprio computador (`127.0.0.1`)
+- Testes das regras de negócio (CPF repetido, acesso a dados de outro psicólogo, arquivos aceitos, lixeira)
 
 > Ainda não há login: rode apenas localmente e com dados fictícios.
 
@@ -53,7 +54,7 @@ Pré-requisitos: JDK 21, Maven e PostgreSQL instalados.
    ```powershell
    $env:CPF_CHAVE = "chave-gerada"
    ```
-3. Rode:
+3. Rode (no mesmo terminal em que definiu as variáveis):
    ```bash
    mvn spring-boot:run
    ```
@@ -68,6 +69,8 @@ Para mudar os dados do psicólogo padrão (provisório até o login), use `PSICO
 ```bash
 mvn test
 ```
+
+Os testes não precisam do banco.
 
 ## Estrutura
 
