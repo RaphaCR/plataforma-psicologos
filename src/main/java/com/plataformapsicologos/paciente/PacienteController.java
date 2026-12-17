@@ -114,8 +114,12 @@ public class PacienteController {
     // não dá para apagar paciente alheio.
     @PostMapping("/{id}/excluir")
     String excluir(@PathVariable Long id, RedirectAttributes redirecionamento) {
-        pacienteService.excluir(PSICOLOGO_ID, id);
-        redirecionamento.addFlashAttribute("sucesso", "Paciente excluído.");
+        try {
+            pacienteService.excluir(PSICOLOGO_ID, id);
+            redirecionamento.addFlashAttribute("sucesso", "Paciente excluído.");
+        } catch (PacienteComHistoricoException e) {
+            redirecionamento.addFlashAttribute("falha", e.getMessage());
+        }
         return VOLTAR_PARA_LISTA;
     }
 }

@@ -1,7 +1,9 @@
 package com.plataformapsicologos.paciente;
 
 import com.plataformapsicologos.psicologo.Psicologo;
+import com.plataformapsicologos.documento.DocumentoRepository;
 import com.plataformapsicologos.psicologo.PsicologoRepository;
+import com.plataformapsicologos.sessao.SessaoRepository;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,7 +35,10 @@ class PacienteServiceTest {
 
     private final PacienteRepository pacienteRepository = mock(PacienteRepository.class);
     private final PsicologoRepository psicologoRepository = mock(PsicologoRepository.class);
-    private final PacienteService service = new PacienteService(pacienteRepository, psicologoRepository);
+    private final SessaoRepository sessaoRepository = mock(SessaoRepository.class);
+    private final DocumentoRepository documentoRepository = mock(DocumentoRepository.class);
+    private final PacienteService service = new PacienteService(pacienteRepository, psicologoRepository,
+            sessaoRepository, documentoRepository);
 
     private final Psicologo psicologo = mock(Psicologo.class);
 
@@ -158,6 +163,24 @@ class PacienteServiceTest {
         pacienteExistente(); // existe, mas é do PSICOLOGO, não do OUTRO_PSICOLOGO
 
         assertThrows(PacienteNaoEncontradoException.class, () -> service.excluir(OUTRO_PSICOLOGO, ID));
+        verify(pacienteRepository, never()).delete(any());
+    }
+
+    @Test
+    void naoExcluiPacienteComSessoes() {
+        pacienteExistente();
+        when(sessaoRepository.existsByPacienteId(ID)).thenReturn(true);
+
+        assertThrows(PacienteComHistoricoException.class, () -> service.excluir(PSICOLOGO, ID));
+        verify(pacienteRepository, never()).delete(any());
+    }
+
+    @Test
+    void naoExcluiPacienteComDocumentos() {
+        pacienteExistente();
+        when(documentoRepository.existsByPacienteId(ID)).thenReturn(true);
+
+        assertThrows(PacienteComHistoricoException.class, () -> service.excluir(PSICOLOGO, ID));
         verify(pacienteRepository, never()).delete(any());
     }
 

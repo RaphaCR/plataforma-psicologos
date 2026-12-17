@@ -1,6 +1,8 @@
 package com.plataformapsicologos.paciente;
 
+import com.plataformapsicologos.documento.DocumentoRepository;
 import com.plataformapsicologos.psicologo.PsicologoRepository;
+import com.plataformapsicologos.sessao.SessaoRepository;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,7 +18,13 @@ public class PacienteService {
     private final PacienteRepository pacienteRepository;
     private final PsicologoRepository psicologoRepository;
 
-    public PacienteService(PacienteRepository pacienteRepository, PsicologoRepository psicologoRepository) {
+    private final SessaoRepository sessaoRepository;
+    private final DocumentoRepository documentoRepository;
+
+    public PacienteService(PacienteRepository pacienteRepository, PsicologoRepository psicologoRepository,
+            SessaoRepository sessaoRepository, DocumentoRepository documentoRepository) {
+        this.sessaoRepository = sessaoRepository;
+        this.documentoRepository = documentoRepository;
         this.pacienteRepository = pacienteRepository;
         this.psicologoRepository = psicologoRepository;
     }
@@ -67,7 +75,11 @@ public class PacienteService {
 
     @Transactional
     public void excluir(Long psicologoId, Long id) {
-        pacienteRepository.delete(buscar(psicologoId, id));
+        Paciente paciente = buscar(psicologoId, id);
+        if (sessaoRepository.existsByPacienteId(id) || documentoRepository.existsByPacienteId(id)) {
+            throw new PacienteComHistoricoException();
+        }
+        pacienteRepository.delete(paciente);
     }
 
     private void copiarDadosOpcionais(PacienteForm form, Paciente paciente) {
