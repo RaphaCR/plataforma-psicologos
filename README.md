@@ -2,7 +2,7 @@
 
 Portal de uso exclusivo do psicólogo para organizar o consultório em um só lugar, substituindo planilhas e pastas. Os pacientes não têm acesso. Projeto de estudo em Java.
 
-> Status: em desenvolvimento. Etapas 1 (pacientes) e 2 (sessões) concluídas.
+> Status: em desenvolvimento. Etapas 1 (pacientes) e 2 (sessões) concluídas; agenda pronta, falta sincronizar com o Google Agenda.
 
 ## O que já funciona
 
@@ -12,7 +12,9 @@ Portal de uso exclusivo do psicólogo para organizar o consultório em um só lu
 - Atalho na lista para abrir a conversa no WhatsApp Web
 - Observações por paciente
 - Aba Sessões com um fichário por paciente, que expande e encolhe
-- Conclusão de sessão com o prontuário importado do computador
+- Agenda por dia, semana ou mês, sem dois atendimentos no mesmo horário
+- Atendimento que se repete toda semana, nos dias marcados
+- Conclusão de um atendimento da agenda, com o prontuário importado do computador
 - Documentação do paciente (contrato, testes e outros)
 - Arquivos PDF, DOCX, JPG e PNG de até 10 MB, criptografados no disco
 - Paciente com sessões ou documentos não pode ser excluído, só inativado
@@ -60,6 +62,8 @@ Pré-requisitos: JDK 21, Maven e PostgreSQL instalados.
    ```
 4. Acesse http://localhost:8080
 
+Se o seu banco foi criado antes da etapa 3 (Agenda), rode `banco/etapa-3-agenda.sql` uma vez nele. Sem isso, o PostgreSQL recusa as sessões agendadas.
+
 Os arquivos importados ficam em `plataforma-psicologos-arquivos`, na sua pasta de usuário (mude com `ARQUIVOS_PASTA`). O backup precisa de **três coisas**: o banco, essa pasta e a chave.
 
 Para mudar os dados do psicólogo padrão (provisório até o login), use `PSICOLOGO_NOME`, `PSICOLOGO_CRP` e `PSICOLOGO_EMAIL`.
@@ -80,6 +84,7 @@ src/main/resources/templates  → páginas HTML (Thymeleaf)
 src/main/resources/static     → CSS, imagens e JS
 src/main/resources/application.properties → configuração
 src/test/java                 → testes
+banco                         → scripts SQL para atualizar bancos já criados
 ```
 
 ## Roadmap

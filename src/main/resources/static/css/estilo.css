@@ -158,6 +158,23 @@ button:focus-visible {
     color: var(--destaque);
 }
 
+/* Botão só com ícone: o nome vai no aria-label e no title. */
+.botao.so-icone {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 16px;
+}
+
+.so-icone svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
 .busca {
     display: flex;
     gap: 8px;
@@ -624,4 +641,364 @@ select:focus {
 
 .ordenar .seta {
     font-size: 0.7rem;
+}
+
+/* Agenda: uma coluna por dia na semana; em tela estreita, um dia embaixo do outro. */
+.navegacao-agenda {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.agenda {
+    display: grid;
+    gap: 8px;
+}
+
+.agenda.dia {
+    max-width: 560px;
+}
+
+.agenda section {
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid transparent;
+    border-radius: var(--raio);
+    background: var(--cartao);
+}
+
+.agenda section.hoje {
+    border-color: var(--destaque);
+}
+
+.agenda h2 {
+    margin-bottom: 12px;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.agenda h2 a {
+    color: var(--destaque);
+    text-decoration: none;
+}
+
+.agenda h2 a:hover {
+    text-decoration: underline;
+}
+
+.atendimento {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 8px;
+    padding: 10px;
+    border-radius: var(--raio);
+    background: var(--suave);
+    font-size: 0.85rem;
+}
+
+.atendimento.encerrado {
+    background: none;
+    color: var(--texto-suave);
+}
+
+.atendimento-nome {
+    overflow-wrap: anywhere;
+}
+
+.atendimento-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+}
+
+.atendimento-acoes button {
+    text-align: left;
+}
+
+.atendimento-acoes a {
+    color: var(--destaque);
+}
+
+@media (min-width: 1100px) {
+    .agenda.semana {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+}
+
+.navegacao-agenda h2 {
+    flex: 1;
+    font-size: 1.1rem;
+    font-weight: 500;
+}
+
+.navegacao-agenda .seta-agenda {
+    padding: 10px 16px;
+}
+
+/* Visão do mês: grade de 7 colunas com os atendimentos resumidos. */
+.mes {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 1px;
+    overflow: hidden;
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    background: var(--borda);
+}
+
+.mes-titulo {
+    padding: 8px 4px;
+    background: var(--cartao);
+    color: var(--texto-suave);
+    font-size: 0.8rem;
+    text-align: center;
+}
+
+.mes-dia {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 104px;
+    padding: 6px;
+    background: var(--cartao);
+    font-size: 0.8rem;
+}
+
+.mes-dia.fora {
+    background: var(--suave);
+}
+
+.mes-numero {
+    align-self: center;
+    min-width: 28px;
+    padding: 4px;
+    border-radius: 999px;
+    color: var(--texto);
+    text-align: center;
+    text-decoration: none;
+}
+
+.mes-dia.fora .mes-numero {
+    color: var(--texto-suave);
+}
+
+.mes-dia.hoje .mes-numero {
+    background: var(--destaque);
+    color: var(--cartao);
+}
+
+.mes-atendimento {
+    overflow: hidden;
+    padding: 3px 6px;
+    border-radius: 6px;
+    background: var(--fundo);
+    color: var(--texto);
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mes-atendimento.encerrado {
+    background: none;
+    color: var(--texto-suave);
+}
+
+.mes-mais {
+    color: var(--destaque);
+}
+
+@media (max-width: 700px) {
+    .mes-dia {
+        padding: 4px 2px;
+        font-size: 0.7rem;
+    }
+
+    .mes-atendimento {
+        padding: 3px 1px;
+        text-align: center;
+    }
+
+    .mes-atendimento span {
+        display: none;
+    }
+}
+
+/* Repetição semanal: um checkbox por dia. */
+.repeticao {
+    border: 0;
+}
+
+.repeticao legend {
+    margin-bottom: 6px;
+}
+
+.dias-semana {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.dias-semana .caixa {
+    gap: 6px;
+}
+
+/* Calendário próprio dos campos de data (static/js/calendario.js). */
+.campo-data {
+    position: relative;
+    display: block;
+}
+
+.campo-data input {
+    padding-right: 52px;
+}
+
+/* Some com o ícone do navegador: o nosso botão fica no lugar. */
+.campo-data input::-webkit-calendar-picker-indicator {
+    display: none;
+}
+
+.campo-data-abrir {
+    position: absolute;
+    top: 0;
+    right: 6px;
+    bottom: 0;
+    width: 44px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--destaque);
+    cursor: pointer;
+}
+
+.campo-data-abrir svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+    margin: auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.calendario {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    padding: 16px;
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    background: var(--cartao);
+    color: var(--texto);
+    font: inherit;
+    font-size: 0.85rem;
+    box-shadow: 0 12px 32px rgba(43, 36, 28, 0.2);
+}
+
+.calendario button:not(.link, .botao) {
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.calendario button:not(.link, .botao):hover {
+    background: var(--suave);
+}
+
+.calendario button[aria-pressed="true"]:not(.link, .botao) {
+    background: var(--destaque);
+    color: var(--cartao);
+    font-weight: 600;
+}
+
+.calendario-corpo {
+    display: flex;
+    gap: 16px;
+}
+
+.calendario-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.calendario-seta {
+    width: 36px;
+    height: 36px;
+}
+
+.calendario .calendario-titulo {
+    padding: 8px 12px;
+    font-weight: 600;
+}
+
+.calendario-dias {
+    display: grid;
+    grid-template-columns: repeat(7, 36px);
+}
+
+.calendario-semana {
+    padding: 8px 0;
+    color: var(--texto-suave);
+    text-align: center;
+}
+
+.calendario-dia {
+    height: 36px;
+}
+
+.calendario .calendario-dia.fora:not([aria-pressed="true"]) {
+    color: var(--texto-suave);
+    opacity: 0.7;
+}
+
+.calendario-dia.hoje {
+    box-shadow: inset 0 0 0 1px var(--destaque);
+}
+
+.calendario-anos {
+    display: grid;
+    grid-template-columns: repeat(4, 63px);
+    gap: 4px 0;
+}
+
+.calendario-ano {
+    height: 44px;
+}
+
+.calendario-horario {
+    display: flex;
+    gap: 4px;
+    padding-left: 16px;
+    border-left: 1px solid var(--borda);
+}
+
+.calendario-coluna {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 52px;
+    height: 296px;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.calendario-hora {
+    flex: none;
+    height: 36px;
+}
+
+.calendario-rodape {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
 }

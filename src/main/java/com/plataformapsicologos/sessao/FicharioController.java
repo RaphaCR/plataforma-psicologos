@@ -27,6 +27,7 @@ public class FicharioController {
     private static final String SITUACAO_ATIVOS = "ativos";
     private static final String SITUACAO_INATIVOS = "inativos";
     private static final String FORMULARIO = "sessoes/formulario";
+    private static final String CONCLUSAO = "sessoes/concluir";
 
     private final SessaoService sessaoService;
 
@@ -59,37 +60,30 @@ public class FicharioController {
         return "sessoes/lista";
     }
 
-    @GetMapping("/paciente/{pacienteId}/nova")
-    String nova(@PathVariable Long pacienteId, Model model, RedirectAttributes redirecionamento) {
-        try {
-            prepararNova(model, pacienteId);
-        } catch (PacienteInativoException e) {
-            redirecionamento.addFlashAttribute("falha", e.getMessage());
-            return "redirect:/sessoes";
-        }
-        model.addAttribute("sessaoForm", SessaoForm.agora());
-        return FORMULARIO;
+    // "sessao" já vem escolhida quando se clica em Concluir na agenda.
+    @GetMapping("/paciente/{pacienteId}/concluir")
+    String abrirConclusao(@PathVariable Long pacienteId, @RequestParam(required = false) Long sessao, Model model) {
+        prepararConclusao(model, pacienteId);
+        model.addAttribute("conclusaoForm", ConclusaoForm.da(sessao));
+        return CONCLUSAO;
     }
 
-    @PostMapping("/paciente/{pacienteId}")
-    String concluir(@PathVariable Long pacienteId, @Valid @ModelAttribute SessaoForm sessaoForm,
+    @PostMapping("/paciente/{pacienteId}/concluir")
+    String concluir(@PathVariable Long pacienteId, @Valid @ModelAttribute ConclusaoForm conclusaoForm,
             BindingResult erros, @RequestParam(required = false) MultipartFile prontuario,
             Model model, RedirectAttributes redirecionamento) {
+        prepararConclusao(model, pacienteId);
+        if (erros.hasErrors()) {
+            avisarArquivoDescartado(model, prontuario);
+            return CONCLUSAO;
+        }
         try {
-            prepararNova(model, pacienteId);
-            if (erros.hasErrors()) {
-                avisarArquivoDescartado(model, prontuario);
-                return FORMULARIO;
-            }
-            Sessao sessao = sessaoService.concluir(PSICOLOGO_ID, pacienteId, sessaoForm, prontuario);
+            Sessao sessao = sessaoService.concluir(PSICOLOGO_ID, pacienteId, conclusaoForm, prontuario);
             redirecionamento.addFlashAttribute("sucesso", "Sessão concluída.");
             return redirecionarPara(sessao.getPaciente());
-        } catch (PacienteInativoException e) {
-            redirecionamento.addFlashAttribute("falha", e.getMessage());
-            return "redirect:/sessoes";
         } catch (ArquivoInvalidoException e) {
             model.addAttribute("erroArquivo", e.getMessage());
-            return FORMULARIO;
+            return CONCLUSAO;
         }
     }
 
@@ -134,22 +128,22 @@ public class FicharioController {
         }
     }
 
-    private void prepararNova(Model model, Long pacienteId) {
-        Paciente paciente = sessaoService.pacienteParaNovaSessao(PSICOLOGO_ID, pacienteId);
+    private void prepararConclusao(Model model, Long pacienteId) {
+        Paciente paciente = sessaoService.buscarPaciente(PSICOLOGO_ID, pacienteId);
         model.addAttribute("paciente", paciente);
+        model.addAttribute("pacienteId", pacienteId);
+        model.addAttribute("atendimentos", sessaoService.paraConcluir(PSICOLOGO_ID, pacienteId));
         model.addAttribute("voltar", enderecoDaFicha(paciente));
-        model.addAttribute("acao", "/sessoes/paciente/" + pacienteId);
-        model.addAttribute("titulo", "Concluir sessão");
-        model.addAttribute("statusPossiveis", StatusSessao.values());
+        model.addAttribute("statusPossiveis", StatusSessao.deConclusao());
     }
 
     private Sessao prepararEdicao(Model model, Long id) {
-        Sessao sessao = sessaoService.buscar(PSICOLOGO_ID, id);
+        Sessao sessao = sessaoService.buscarConcluida(PSICOLOGO_ID, id);
         model.addAttribute("paciente", sessao.getPaciente());
         model.addAttribute("voltar", enderecoDaFicha(sessao.getPaciente()));
         model.addAttribute("acao", "/sessoes/" + id);
         model.addAttribute("titulo", "Editar sessão");
-        model.addAttribute("statusPossiveis", StatusSessao.values());
+        model.addAttribute("statusPossiveis", StatusSessao.deConclusao());
         return sessao;
     }
 }

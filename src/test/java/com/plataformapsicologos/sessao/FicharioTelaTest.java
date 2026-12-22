@@ -16,6 +16,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.stringContainsInOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.ArgumentMatchers.any;
@@ -44,7 +45,7 @@ class FicharioTelaTest {
         SessaoService.Linha nova = linha(LocalDateTime.of(2026, 2, 1, 10, 0), StatusSessao.REALIZADA);
         SessaoService.Linha antiga = linha(LocalDateTime.of(2026, 1, 1, 10, 0), StatusSessao.FALTOU);
         when(sessaoService.ficharios(1L, "", true))
-                .thenReturn(List.of(new SessaoService.Fichario(paciente, List.of(nova, antiga), List.of(), List.of())));
+                .thenReturn(List.of(new SessaoService.Fichario(paciente, List.of(nova, antiga), List.of(), List.of(), 0)));
 
         mockMvc.perform(get("/sessoes"))
                 .andExpect(content().string(stringContainsInOrder("2º", "01/02/2026", "1º", "01/01/2026")))
@@ -54,7 +55,7 @@ class FicharioTelaTest {
     @Test
     void cancelarDeSessaoDePacienteInativoVoltaParaOsInativos() throws Exception {
         paciente.setAtivo(false);
-        when(sessaoService.buscar(1L, 5L))
+        when(sessaoService.buscarConcluida(1L, 5L))
                 .thenReturn(new Sessao(paciente, LocalDateTime.of(2026, 1, 1, 10, 0), 50, StatusSessao.REALIZADA));
 
         mockMvc.perform(get("/sessoes/5/editar"))
@@ -63,14 +64,44 @@ class FicharioTelaTest {
 
     @Test
     void avisaQueOArquivoPrecisaSerSelecionadoDeNovo() throws Exception {
-        when(sessaoService.pacienteParaNovaSessao(1L, 10L)).thenReturn(paciente);
+        when(sessaoService.buscarPaciente(1L, 10L)).thenReturn(paciente);
         MockMultipartFile arquivo = new MockMultipartFile("prontuario", "p.pdf", "application/pdf", new byte[] { 1 });
 
-        // Data no futuro: o formulário volta com erro e o arquivo enviado é descartado.
-        mockMvc.perform(multipart("/sessoes/paciente/10").file(arquivo).with(csrf())
-                        .param("dataHora", "2999-01-01T10:00").param("duracaoMinutos", "50")
+        when(sessaoService.paraConcluir(1L, 10L)).thenReturn(
+                List.of(new Sessao(paciente, LocalDateTime.of(2026, 1, 5, 10, 0), 50, StatusSessao.AGENDADA)));
+
+        // Sem escolher o atendimento: o formulário volta com erro e o arquivo enviado é descartado.
+        mockMvc.perform(multipart("/sessoes/paciente/10/concluir").file(arquivo).with(csrf())
                         .param("status", "REALIZADA"))
                 .andExpect(content().string(containsString("selecione o arquivo de novo")));
+        verify(sessaoService, never()).concluir(any(), any(), any(), any());
+    }
+
+    @Test
+    void concluirOfereceOsAtendimentosDaAgenda() throws Exception {
+        when(sessaoService.buscarPaciente(1L, 10L)).thenReturn(paciente);
+        when(sessaoService.paraConcluir(1L, 10L)).thenReturn(
+                List.of(new Sessao(paciente, LocalDateTime.of(2026, 1, 5, 10, 0), 50, StatusSessao.AGENDADA)));
+
+        mockMvc.perform(get("/sessoes/paciente/10/concluir"))
+                .andExpect(content().string(containsString("05/01/2026 10:00 às 10:50")))
+                .andExpect(content().string(not(containsString("value=\"AGENDADA\""))));
+    }
+
+    @Test
+    void semAtendimentoParaConcluirLevaParaAAgenda() throws Exception {
+        when(sessaoService.buscarPaciente(1L, 10L)).thenReturn(paciente);
+
+        mockMvc.perform(get("/sessoes/paciente/10/concluir"))
+                .andExpect(content().string(containsString("Nenhum atendimento da agenda")));
+    }
+
+    @Test
+    void naoAceitaAgendadaComoConclusao() throws Exception {
+        when(sessaoService.buscarPaciente(1L, 10L)).thenReturn(paciente);
+
+        mockMvc.perform(multipart("/sessoes/paciente/10/concluir").with(csrf())
+                .param("sessaoId", "5").param("status", "AGENDADA"));
         verify(sessaoService, never()).concluir(any(), any(), any(), any());
     }
 

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Agenda</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+    <nav th:replace="~{fragmentos/menu :: menu('agenda')}"></nav>
+
+    <main>
+        <div class="aviso" role="status" th:if="${sucesso}" th:text="${sucesso}"></div>
+        <p class="alerta" role="alert" th:if="${falha}" th:text="${falha}"></p>
+
+        <div class="cabecalho">
+            <h1>Agenda</h1>
+            <div class="acoes">
+                <a class="botao secundario so-icone" th:if="${origem}" aria-label="Voltar" title="Voltar"
+                   th:href="@{/agenda(dia=${escolhido},visao=${origem})}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <g transform="translate(-0.32 -0.25)">
+                            <path d="M4.66 9H14.5A5.5 5.5 0 0 1 14.5 20H10.5"/>
+                            <path d="M8.5 13.5L5.38 10.38C4.41 9.41 4.41 8.59 5.38 7.62L8.5 4.5"/>
+                        </g>
+                    </svg>
+                </a>
+                <a class="botao" th:href="@{/agenda/nova(dia=${escolhido})}">Marcar atendimento</a>
+            </div>
+        </div>
+
+        <div class="navegacao-agenda">
+            <a class="botao secundario" th:href="@{/agenda(visao=${visao},de=${origem})}">Hoje</a>
+            <a class="botao secundario seta-agenda" aria-label="Anterior"
+               th:href="@{/agenda(dia=${anterior},visao=${visao},de=${origem})}">‹</a>
+            <a class="botao secundario seta-agenda" aria-label="Próximo"
+               th:href="@{/agenda(dia=${proximo},visao=${visao},de=${origem})}">›</a>
+            <h2 th:text="${tituloDoPeriodo}"></h2>
+            <form th:action="@{/agenda}" method="get">
+                <input type="hidden" name="dia" th:value="${escolhido}">
+                <input type="hidden" name="de" th:value="${origem ?: visao}">
+                <select name="visao" aria-label="Visão da agenda" data-visao>
+                    <option th:each="v : ${visoes}" th:value="${#strings.toLowerCase(v.name())}" th:text="${v.rotulo}"
+                            th:selected="${#strings.toLowerCase(v.name()) == visao}"></option>
+                </select>
+            </form>
+        </div>
+
+        <!-- Mês: resumo. Remarcar, cancelar e concluir ficam na visão do dia, a um clique. -->
+        <div class="mes" th:if="${visao == 'mes'}">
+            <div class="mes-titulo" th:each="nome : ${diasDaSemana}" th:text="${nome}"></div>
+            <div class="mes-dia" th:each="d : ${dias}"
+                 th:classappend="|${d.hoje ? 'hoje' : ''} ${d.noMesDe(escolhido) ? '' : 'fora'}|"
+                 th:with="link=@{/agenda(dia=${d.data},visao='dia',de=${origem ?: visao})}">
+                <a class="mes-numero" th:href="${link}" th:text="${d.data.dayOfMonth}"
+                   th:attr="aria-label=${#temporals.format(d.data, 'dd/MM/yyyy')}"></a>
+                <a class="mes-atendimento" th:each="s, posicao : ${d.sessoes}" th:if="${posicao.index < 3}"
+                   th:href="${link}" th:title="${s.paciente.nome}"
+                   th:classappend="${s.status.name() != 'AGENDADA'} ? 'encerrado'">[[${#temporals.format(s.dataHora, 'HH:mm')}]]<span th:text="| ${s.paciente.nome}|"></span></a>
+                <a class="mes-mais" th:if="${#lists.size(d.sessoes) > 3}" th:href="${link}"
+                   th:text="|+${#lists.size(d.sessoes) - 3}|"></a>
+            </div>
+        </div>
+
+        <div class="agenda" th:unless="${visao == 'mes'}" th:classappend="${visao}">
+            <section class="dia" th:each="d : ${dias}" th:classappend="${d.hoje} ? 'hoje'">
+                <h2>
+                    <a th:href="@{/agenda(dia=${d.data},visao='dia',de=${origem ?: visao})}" th:text="${d.rotulo()}"></a>
+                    <span class="leitor" th:if="${d.hoje}">(hoje)</span>
+                </h2>
+                <p class="dica" th:if="${#lists.isEmpty(d.sessoes)}">Livre</p>
+                <article class="atendimento" th:each="s : ${d.sessoes}"
+                         th:classappend="${s.status.name() != 'AGENDADA'} ? 'encerrado'">
+                    <strong th:text="|${#temporals.format(s.dataHora, 'HH:mm')}–${#temporals.format(s.fim, 'HH:mm')}|"></strong>
+                    <span class="atendimento-nome" th:text="${s.paciente.nome}"></span>
+                    <span class="dica" th:if="${s.status.name() != 'AGENDADA'}" th:text="${s.status.rotulo}"></span>
+                    <div class="atendimento-acoes" th:if="${s.status.name() == 'AGENDADA'}">
+                        <a th:unless="${s.dataHora.isAfter(agora)}"
+                           th:href="@{/sessoes/paciente/{id}/concluir(id=${s.paciente.id},sessao=${s.id})}">Concluir</a>
+                        <a th:href="@{/agenda/{id}/remarcar(id=${s.id})}">Remarcar</a>
+                        <form th:action="@{/agenda/{id}/cancelar(id=${s.id})}" method="post"
+                              data-confirmar="O atendimento sai da agenda e o horário fica livre."
+                              data-confirmar-botao="Cancelar atendimento">
+                            <button class="link-perigo" type="submit">Cancelar</button>
+                        </form>
+                        <form th:if="${s.serie != null}" method="post"
+                              th:action="@{/agenda/{id}/cancelar-proximos(id=${s.id})}"
+                              data-confirmar="Este atendimento e todos os próximos da mesma repetição saem da agenda."
+                              data-confirmar-botao="Cancelar próximos">
+                            <button class="link-perigo" type="submit">Cancelar próximos</button>
+                        </form>
+                    </div>
+                </article>
+            </section>
+        </div>
+    </main>
+
+    <script th:src="@{/js/confirmar-envio.js}"></script>
+    <script th:src="@{/js/visao-agenda.js}"></script>
+</body>
+</html>

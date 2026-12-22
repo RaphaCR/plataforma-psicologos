@@ -6,7 +6,7 @@
         <strong>Consultório</strong>
         <a th:classappend="${aba == 'pacientes'} ? 'ativo'" th:href="@{/pacientes}">Pacientes</a>
         <a th:classappend="${aba == 'sessoes'} ? 'ativo'" th:href="@{/sessoes}">Sessões</a>
-        <span title="Em breve">Agenda</span>
+        <a th:classappend="${aba == 'agenda'} ? 'ativo'" th:href="@{/agenda}">Agenda</a>
         <span title="Em breve">Financeiro</span>
     </nav>
 </body>

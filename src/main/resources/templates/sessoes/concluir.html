@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Concluir sessão</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+    <nav th:replace="~{fragmentos/menu :: menu('sessoes')}"></nav>
+
+    <main>
+        <div class="cabecalho">
+            <div>
+                <h1>Concluir sessão</h1>
+                <p class="dica" th:text="${paciente.nome}"></p>
+            </div>
+        </div>
+
+        <div class="cartao estreito" th:if="${#lists.isEmpty(atendimentos)}">
+            <p class="campo">Nenhum atendimento da agenda para concluir. Ele aparece aqui depois do horário de início.</p>
+            <div class="acoes">
+                <a class="botao" th:href="@{/agenda/nova}">Marcar atendimento</a>
+                <a class="botao secundario" th:href="@{${voltar}}">Voltar</a>
+            </div>
+        </div>
+
+        <form class="cartao estreito" th:unless="${#lists.isEmpty(atendimentos)}"
+              th:action="@{/sessoes/paciente/{id}/concluir(id=${pacienteId})}"
+              th:object="${conclusaoForm}" method="post" enctype="multipart/form-data">
+            <div class="campo">
+                <label for="sessaoId">Atendimento da agenda</label>
+                <select th:field="*{sessaoId}" required>
+                    <option value="">Escolha o atendimento</option>
+                    <option th:each="s : ${atendimentos}" th:value="${s.id}"
+                            th:text="|${#temporals.format(s.dataHora, 'dd/MM/yyyy HH:mm')} às ${#temporals.format(s.fim, 'HH:mm')}|"></option>
+                </select>
+                <span class="erro" th:errors="*{sessaoId}"></span>
+            </div>
+            <div class="campo">
+                <label for="status">Situação</label>
+                <select th:field="*{status}">
+                    <option th:each="s : ${statusPossiveis}" th:value="${s.name()}" th:text="${s.rotulo}"></option>
+                </select>
+            </div>
+            <div class="campo">
+                <label for="prontuario">Prontuário (opcional)</label>
+                <span class="arquivo">
+                    <input type="file" id="prontuario" name="prontuario" accept=".pdf,.docx,.jpg,.jpeg,.png">
+                    <span class="arquivo-botao" aria-hidden="true">Selecionar arquivo</span>
+                    <span class="arquivo-nome">Nenhum arquivo selecionado</span>
+                </span>
+                <span class="dica">PDF, DOCX, JPG ou PNG, até 10 MB. Se ficar para depois, a sessão aparece como pendente.</span>
+                <span class="erro" th:if="${erroArquivo}" th:text="${erroArquivo}"></span>
+            </div>
+            <div class="acoes">
+                <button class="botao" type="submit">Concluir sessão</button>
+                <a class="botao secundario" th:href="@{${voltar}}">Voltar</a>
+            </div>
+        </form>
+    </main>
+
+    <script th:src="@{/js/arquivo.js}"></script>
+</body>
+</html>
