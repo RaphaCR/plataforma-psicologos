@@ -3,6 +3,7 @@ package com.plataformapsicologos.sessao;
 import com.plataformapsicologos.documento.Documento;
 import com.plataformapsicologos.documento.DocumentoRepository;
 import com.plataformapsicologos.documento.DocumentoService;
+import com.plataformapsicologos.google.FilaGoogle;
 import com.plataformapsicologos.paciente.Paciente;
 import com.plataformapsicologos.paciente.PacienteService;
 
@@ -36,13 +37,15 @@ public class SessaoService {
     private final DocumentoRepository documentoRepository;
     private final DocumentoService documentoService;
     private final PacienteService pacienteService;
+    private final FilaGoogle filaGoogle;
 
     public SessaoService(SessaoRepository sessaoRepository, DocumentoRepository documentoRepository,
-            DocumentoService documentoService, PacienteService pacienteService) {
+            DocumentoService documentoService, PacienteService pacienteService, FilaGoogle filaGoogle) {
         this.sessaoRepository = sessaoRepository;
         this.documentoRepository = documentoRepository;
         this.documentoService = documentoService;
         this.pacienteService = pacienteService;
+        this.filaGoogle = filaGoogle;
     }
 
     // Roda a cada tecla da busca ao vivo: carrega (e descriptografa) só o que vai
@@ -139,6 +142,7 @@ public class SessaoService {
         }
         sessao.atualizar(sessao.getDataHora(), sessao.getDuracaoMinutos(), form.getStatus());
         anexarSeEnviado(sessao, prontuario);
+        filaGoogle.anotar(psicologoId, List.of(sessao));
         return sessao;
     }
 
@@ -147,6 +151,7 @@ public class SessaoService {
         Sessao sessao = buscarConcluida(psicologoId, id);
         sessao.atualizar(form.getDataHora(), form.getDuracaoMinutos(), form.getStatus());
         anexarSeEnviado(sessao, prontuario);
+        filaGoogle.anotar(psicologoId, List.of(sessao));
         return sessao;
     }
 
@@ -157,6 +162,7 @@ public class SessaoService {
         Sessao sessao = buscar(psicologoId, id);
         documentoService.soltarDaSessao(id);
         sessaoRepository.delete(sessao);
+        filaGoogle.anotar(psicologoId, List.of(sessao));
         return sessao.getPaciente();
     }
 

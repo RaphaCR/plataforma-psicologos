@@ -2,7 +2,7 @@
 
 Portal de uso exclusivo do psicólogo para organizar o consultório em um só lugar, substituindo planilhas e pastas. Os pacientes não têm acesso. Projeto de estudo em Java.
 
-> Status: em desenvolvimento. Etapas 1 (pacientes) e 2 (sessões) concluídas; agenda pronta, falta sincronizar com o Google Agenda.
+> Status: em desenvolvimento. Etapas 1 (pacientes), 2 (sessões) e 3 (agenda) concluídas.
 
 ## O que já funciona
 
@@ -14,6 +14,7 @@ Portal de uso exclusivo do psicólogo para organizar o consultório em um só lu
 - Aba Sessões com um fichário por paciente, que expande e encolhe
 - Agenda por dia, semana ou mês, sem dois atendimentos no mesmo horário
 - Atendimento que se repete toda semana, nos dias marcados
+- Envio dos atendimentos para o Google Agenda (opcional), só com o primeiro nome do paciente
 - Conclusão de um atendimento da agenda, com o prontuário importado do computador
 - Documentação do paciente (contrato, testes e outros)
 - Arquivos PDF, DOCX, JPG e PNG de até 10 MB, criptografados no disco
@@ -68,6 +69,21 @@ Os arquivos importados ficam em `plataforma-psicologos-arquivos`, na sua pasta d
 
 Para mudar os dados do psicólogo padrão (provisório até o login), use `PSICOLOGO_NOME`, `PSICOLOGO_CRP` e `PSICOLOGO_EMAIL`.
 
+## Google Agenda (opcional)
+
+A plataforma envia os atendimentos para uma agenda separada, "Consultório", na conta Google de quem conectar. Mudanças feitas no Google não voltam.
+
+1. Com a **mesma conta Google** que vai receber os atendimentos, abra a [configuração do modo Personal](https://console.cloud.google.com/auth/overview/personal). Ele só aceita a conta que criou o projeto, não expira a cada 7 dias e não pode ser trocado depois. A tela comum do OAuth só oferece "Interno" e "Externo".
+2. Crie um projeto novo e escolha o tipo **Aplicativo da Web**.
+3. Use este URI de redirecionamento: `http://localhost:8080/google/retorno`. Copie o ID e a chave secreta antes de fechar a janela: a chave não aparece de novo.
+4. Ative a [Google Calendar API](https://console.cloud.google.com/apis/library/calendar-json.googleapis.com) nesse mesmo projeto.
+5. Defina as credenciais no terminal, antes de rodar. Elas nunca vão para o código:
+   ```powershell
+   $env:GOOGLE_CLIENT_ID = "id-do-cliente"
+   $env:GOOGLE_CLIENT_SECRET = "chave-secreta"
+   ```
+6. Abra http://localhost:8080/google (use `localhost`, não `127.0.0.1`) e clique em **Conectar**.
+
 ## Testes
 
 ```bash
@@ -91,6 +107,6 @@ banco                         → scripts SQL para atualizar bancos já criados
 
 - [x] Pacientes
 - [x] Sessões (prontuário)
-- [ ] Agenda
+- [x] Agenda
 - [ ] Financeiro
 - [ ] Login

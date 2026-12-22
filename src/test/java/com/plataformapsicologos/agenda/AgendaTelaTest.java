@@ -1,6 +1,7 @@
 package com.plataformapsicologos.agenda;
 
 import com.plataformapsicologos.SegurancaConfig;
+import com.plataformapsicologos.google.ConexaoGoogleService;
 import com.plataformapsicologos.paciente.Paciente;
 import com.plataformapsicologos.psicologo.Psicologo;
 import com.plataformapsicologos.sessao.Sessao;
@@ -43,6 +44,9 @@ class AgendaTelaTest {
 
     @MockitoBean
     private AgendaService agendaService;
+
+    @MockitoBean
+    private ConexaoGoogleService conexaoGoogleService;
 
     private final Paciente paciente = new Paciente(mock(Psicologo.class), "Ana Ficticia", "52998224725");
     private final Sessao sessao = new Sessao(paciente, FUTURO, 50, StatusSessao.AGENDADA);

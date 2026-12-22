@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Google Agenda</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+    <nav th:replace="~{fragmentos/menu :: menu('agenda')}"></nav>
+
+    <main>
+        <div class="aviso" role="status" th:if="${sucesso}" th:text="${sucesso}"></div>
+        <p class="alerta" role="alert" th:if="${falha}" th:text="${falha}"></p>
+        <p class="alerta" role="alert" th:if="${precisaReconectar}">O Google parou de aceitar o acesso. Conecte de novo: o que ficou pendente será enviado.</p>
+
+        <div class="cabecalho">
+            <h1>Google Agenda</h1>
+        </div>
+
+        <div class="cartao estreito">
+            <p class="campo">Os atendimentos marcados aqui aparecem em uma agenda separada, chamada "Consultório", no Google. Mudanças feitas no Google não voltam para a plataforma.</p>
+            <p class="campo dica">Vai para o Google: "Atendimento", o primeiro nome do paciente, o dia e o horário. A plataforma não vê suas outras agendas.</p>
+
+            <p class="campo" th:unless="${configurado}">Falta configurar o acesso ao Google neste computador. O passo a passo está no README do projeto.</p>
+            <p class="campo" th:if="${conectado and !precisaReconectar}"
+               th:text="${pendentes == 0 ? 'Conectado. Tudo enviado.' : 'Conectado. Aguardando envio: ' + pendentes + '.'}"></p>
+
+            <div class="acoes">
+                <form th:if="${configurado and (!conectado or precisaReconectar)}" th:action="@{/google/conectar}" method="post">
+                    <button class="botao" type="submit">Conectar</button>
+                </form>
+                <form th:if="${conectado}" th:action="@{/google/desconectar}" method="post"
+                      data-confirmar="A plataforma perde o acesso e para de enviar. A agenda &quot;Consultório&quot; continua no Google; se quiser, apague por lá."
+                      data-confirmar-botao="Desconectar">
+                    <button class="botao secundario" type="submit">Desconectar</button>
+                </form>
+                <a class="botao secundario" th:href="@{/agenda}">Voltar</a>
+            </div>
+        </div>
+    </main>
+
+    <script th:src="@{/js/confirmar-envio.js}"></script>
+</body>
+</html>

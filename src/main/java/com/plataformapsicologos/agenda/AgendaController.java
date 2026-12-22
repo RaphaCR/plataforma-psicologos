@@ -1,5 +1,6 @@
 package com.plataformapsicologos.agenda;
 
+import com.plataformapsicologos.google.ConexaoGoogleService;
 import com.plataformapsicologos.sessao.PacienteInativoException;
 import com.plataformapsicologos.sessao.Sessao;
 
@@ -37,9 +38,11 @@ public class AgendaController {
     private static final String FORMULARIO = "agenda/formulario";
 
     private final AgendaService agendaService;
+    private final ConexaoGoogleService conexaoGoogleService;
 
-    public AgendaController(AgendaService agendaService) {
+    public AgendaController(AgendaService agendaService, ConexaoGoogleService conexaoGoogleService) {
         this.agendaService = agendaService;
+        this.conexaoGoogleService = conexaoGoogleService;
     }
 
     @GetMapping
@@ -62,6 +65,7 @@ public class AgendaController {
         model.addAttribute("proximo", visao.mover(escolhido, 1));
         model.addAttribute("diasDaSemana", DIAS_DA_SEMANA.values());
         model.addAttribute("agora", LocalDateTime.now());
+        model.addAttribute("googleParado", conexaoGoogleService.precisaReconectar(PSICOLOGO_ID));
         return "agenda/lista";
     }
 

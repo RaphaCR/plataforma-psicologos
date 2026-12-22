@@ -1,5 +1,6 @@
 package com.plataformapsicologos.agenda;
 
+import com.plataformapsicologos.google.FilaGoogle;
 import com.plataformapsicologos.paciente.Paciente;
 import com.plataformapsicologos.paciente.PacienteService;
 import com.plataformapsicologos.psicologo.PsicologoRepository;
@@ -50,13 +51,16 @@ public class AgendaService {
     private final SessaoService sessaoService;
     private final PacienteService pacienteService;
     private final PsicologoRepository psicologoRepository;
+    private final FilaGoogle filaGoogle;
 
     public AgendaService(SessaoRepository sessaoRepository, SessaoService sessaoService,
-            PacienteService pacienteService, PsicologoRepository psicologoRepository) {
+            PacienteService pacienteService, PsicologoRepository psicologoRepository,
+            FilaGoogle filaGoogle) {
         this.sessaoRepository = sessaoRepository;
         this.sessaoService = sessaoService;
         this.pacienteService = pacienteService;
         this.psicologoRepository = psicologoRepository;
+        this.filaGoogle = filaGoogle;
     }
 
     // Um item por dia, inclusive os vazios.
@@ -91,9 +95,11 @@ public class AgendaService {
         List<LocalDateTime> horarios = form.horarios();
         exigirHorariosLivres(psicologoId, horarios, form.getDuracaoMinutos(), null);
         UUID serie = horarios.size() > 1 ? UUID.randomUUID() : null;
-        return sessaoRepository.saveAll(horarios.stream()
+        List<Sessao> marcadas = sessaoRepository.saveAll(horarios.stream()
                 .map(inicio -> new Sessao(paciente, inicio, form.getDuracaoMinutos(), StatusSessao.AGENDADA, serie))
                 .toList());
+        filaGoogle.anotar(psicologoId, marcadas);
+        return marcadas;
     }
 
     @Transactional
@@ -103,6 +109,7 @@ public class AgendaService {
         LocalDateTime inicio = form.getDataHora();
         exigirHorariosLivres(psicologoId, List.of(inicio), form.getDuracaoMinutos(), id);
         sessao.atualizar(inicio, form.getDuracaoMinutos(), StatusSessao.AGENDADA);
+        filaGoogle.anotar(psicologoId, List.of(sessao));
         return sessao;
     }
 
@@ -111,6 +118,7 @@ public class AgendaService {
     public Sessao cancelar(Long psicologoId, Long id) {
         Sessao sessao = buscarAgendada(psicologoId, id);
         sessaoRepository.delete(sessao);
+        filaGoogle.anotar(psicologoId, List.of(sessao));
         return sessao;
     }
 
@@ -121,9 +129,11 @@ public class AgendaService {
         if (sessao.getSerie() == null) {
             throw new SessaoNaoEncontradaException();
         }
-        sessaoRepository.deleteAll(sessaoRepository
+        List<Sessao> proximas = sessaoRepository
                 .findBySerieAndPacientePsicologoIdAndStatusAndDataHoraGreaterThanEqual(
-                        sessao.getSerie(), psicologoId, StatusSessao.AGENDADA, sessao.getDataHora()));
+                        sessao.getSerie(), psicologoId, StatusSessao.AGENDADA, sessao.getDataHora());
+        sessaoRepository.deleteAll(proximas);
+        filaGoogle.anotar(psicologoId, proximas);
         return sessao;
     }
 

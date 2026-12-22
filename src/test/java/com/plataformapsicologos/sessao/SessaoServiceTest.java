@@ -2,6 +2,7 @@ package com.plataformapsicologos.sessao;
 
 import com.plataformapsicologos.documento.DocumentoRepository;
 import com.plataformapsicologos.documento.DocumentoService;
+import com.plataformapsicologos.google.FilaGoogle;
 import com.plataformapsicologos.paciente.Paciente;
 import com.plataformapsicologos.paciente.PacienteService;
 import com.plataformapsicologos.psicologo.Psicologo;
@@ -33,7 +34,7 @@ class SessaoServiceTest {
     private final DocumentoService documentoService = mock(DocumentoService.class);
     private final PacienteService pacienteService = mock(PacienteService.class);
     private final SessaoService service = new SessaoService(sessaoRepository, mock(DocumentoRepository.class),
-            documentoService, pacienteService);
+            documentoService, pacienteService, mock(FilaGoogle.class));
 
     private final Paciente paciente = new Paciente(mock(Psicologo.class), "Ana", "52998224725");
 
