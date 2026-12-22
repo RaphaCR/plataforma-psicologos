@@ -16,8 +16,15 @@
         <div class="cabecalho">
             <h1>Agenda</h1>
             <div class="acoes">
-                <a class="botao secundario" th:if="${origem}"
-                   th:href="@{/agenda(dia=${escolhido},visao=${origem})}">Voltar</a>
+                <a class="botao secundario so-icone" th:if="${origem}" aria-label="Voltar" title="Voltar"
+                   th:href="@{/agenda(dia=${escolhido},visao=${origem})}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <g transform="translate(-0.32 -0.25)">
+                            <path d="M4.66 9H14.5A5.5 5.5 0 0 1 14.5 20H10.5"/>
+                            <path d="M8.5 13.5L5.38 10.38C4.41 9.41 4.41 8.59 5.38 7.62L8.5 4.5"/>
+                        </g>
+                    </svg>
+                </a>
                 <a class="botao" th:href="@{/agenda/nova(dia=${escolhido})}">Marcar atendimento</a>
             </div>
         </div>

@@ -80,7 +80,8 @@ public class AgendaController {
             try {
                 List<Sessao> marcadas = agendaService.marcar(PSICOLOGO_ID, pacienteId, agendamentoForm);
                 redirecionamento.addFlashAttribute("sucesso", marcadas.size() == 1
-                        ? "Atendimento marcado." : marcadas.size() + " atendimentos marcados.");
+                        ? "Atendimento marcado."
+                        : marcadas.size() + " atendimentos marcados.");
                 return redirecionarPara(marcadas.getFirst());
             } catch (HorarioOcupadoException e) {
                 erros.rejectValue("dataHora", "ocupado", e.getMessage());

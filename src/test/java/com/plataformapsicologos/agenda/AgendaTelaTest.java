@@ -93,15 +93,15 @@ class AgendaTelaTest {
                 .andExpect(content().string(containsString("Janeiro de 2999")))
                 .andExpect(content().string(containsString(">+2</a>")))
                 .andExpect(content().string(containsString("visao=dia&amp;de=mes")))
-                .andExpect(content().string(not(containsString(">Voltar</a>"))));
+                .andExpect(content().string(not(containsString("aria-label=\"Voltar\""))));
     }
 
     @Test
     void diaVoltaParaAVisaoDeOndeFoiAberto() throws Exception {
         mockMvc.perform(get("/agenda").param("dia", "2999-01-09").param("visao", "dia").param("de", "mes"))
-                .andExpect(content().string(containsString("href=\"/agenda?dia=2999-01-09&amp;visao=mes\">Voltar</a>")));
+                .andExpect(content().string(containsString("href=\"/agenda?dia=2999-01-09&amp;visao=mes\">")));
         mockMvc.perform(get("/agenda").param("dia", "2999-01-09").param("visao", "dia"))
-                .andExpect(content().string(containsString("href=\"/agenda?dia=2999-01-09&amp;visao=semana\">Voltar</a>")));
+                .andExpect(content().string(containsString("href=\"/agenda?dia=2999-01-09&amp;visao=semana\">")));
     }
 
     @Test

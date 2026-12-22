@@ -158,6 +158,23 @@ button:focus-visible {
     color: var(--destaque);
 }
 
+/* Botão só com ícone: o nome vai no aria-label e no title. */
+.botao.so-icone {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 16px;
+}
+
+.so-icone svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
 .busca {
     display: flex;
     gap: 8px;
