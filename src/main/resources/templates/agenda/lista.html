@@ -13,6 +13,8 @@
         <div class="aviso" role="status" th:if="${sucesso}" th:text="${sucesso}"></div>
         <p class="alerta" role="alert" th:if="${falha}" th:text="${falha}"></p>
 
+        <p class="alerta" role="alert" th:if="${googleParado}">O Google Agenda parou de receber os atendimentos. <a th:href="@{/google}">Conectar de novo</a></p>
+
         <div class="cabecalho">
             <h1>Agenda</h1>
             <div class="acoes">
@@ -36,6 +38,7 @@
             <a class="botao secundario seta-agenda" aria-label="Próximo"
                th:href="@{/agenda(dia=${proximo},visao=${visao},de=${origem})}">›</a>
             <h2 th:text="${tituloDoPeriodo}"></h2>
+            <a class="botao secundario" th:href="@{/google}">Google Agenda</a>
             <form th:action="@{/agenda}" method="get">
                 <input type="hidden" name="dia" th:value="${escolhido}">
                 <input type="hidden" name="de" th:value="${origem ?: visao}">

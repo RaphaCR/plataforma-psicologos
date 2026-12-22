@@ -32,5 +32,11 @@ public interface SessaoRepository extends JpaRepository<Sessao, Long> {
     List<Sessao> findBySerieAndPacientePsicologoIdAndStatusAndDataHoraGreaterThanEqual(UUID serie,
             Long psicologoId, StatusSessao status, LocalDateTime desde);
 
+    List<Sessao> findByPacientePsicologoIdAndStatusAndDataHoraGreaterThanEqual(Long psicologoId,
+            StatusSessao status, LocalDateTime desde);
+
+    @Query("select s from Sessao s join fetch s.paciente p where s.id = :id and p.psicologo.id = :psicologoId")
+    Optional<Sessao> comPaciente(@Param("id") Long id, @Param("psicologoId") Long psicologoId);
+
     boolean existsByPacienteId(Long pacienteId);
 }

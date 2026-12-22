@@ -1,5 +1,6 @@
 package com.plataformapsicologos.agenda;
 
+import com.plataformapsicologos.google.FilaGoogle;
 import com.plataformapsicologos.paciente.Paciente;
 import com.plataformapsicologos.paciente.PacienteService;
 import com.plataformapsicologos.psicologo.Psicologo;
@@ -43,8 +44,9 @@ class AgendaServiceTest {
     private final SessaoRepository sessaoRepository = mock(SessaoRepository.class);
     private final SessaoService sessaoService = mock(SessaoService.class);
     private final PsicologoRepository psicologoRepository = mock(PsicologoRepository.class);
+    private final FilaGoogle filaGoogle = mock(FilaGoogle.class);
     private final AgendaService service = new AgendaService(sessaoRepository, sessaoService,
-            mock(PacienteService.class), psicologoRepository);
+            mock(PacienteService.class), psicologoRepository, filaGoogle);
 
     private final Paciente paciente = new Paciente(mock(Psicologo.class), "Ana Ficticia", "52998224725");
 
@@ -62,6 +64,7 @@ class AgendaServiceTest {
         assertEquals(StatusSessao.AGENDADA, marcada.getStatus());
         assertEquals(DEZ_HORAS, marcada.getDataHora());
         verify(psicologoRepository).travar(PSICOLOGO);
+        verify(filaGoogle).anotar(PSICOLOGO, marcadas);
     }
 
     @Test
@@ -119,6 +122,7 @@ class AgendaServiceTest {
         service.cancelarProximos(PSICOLOGO, SESSAO);
 
         verify(sessaoRepository).deleteAll(proximas);
+        verify(filaGoogle).anotar(PSICOLOGO, proximas);
     }
 
     @Test
