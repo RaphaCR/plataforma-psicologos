@@ -1,5 +1,6 @@
 package com.plataformapsicologos.sessao;
 
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
@@ -8,9 +9,8 @@ import jakarta.validation.constraints.PastOrPresent;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 
-// Só os campos que a tela pode mudar (evita mass assignment).
+// Correção de uma sessão já concluída. Só os campos que a tela pode mudar (evita mass assignment).
 public class SessaoForm {
 
     // Formato que o <input type="datetime-local"> envia e espera.
@@ -29,18 +29,18 @@ public class SessaoForm {
     @NotNull
     private StatusSessao status = StatusSessao.REALIZADA;
 
-    public static SessaoForm agora() {
-        SessaoForm form = new SessaoForm();
-        form.setDataHora(LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES));
-        return form;
-    }
-
     public static SessaoForm de(Sessao sessao) {
         SessaoForm form = new SessaoForm();
         form.setDataHora(sessao.getDataHora());
         form.setDuracaoMinutos(sessao.getDuracaoMinutos());
         form.setStatus(sessao.getStatus());
         return form;
+    }
+
+    // A tela não oferece "Agendada"; isto barra quem mandar o valor direto.
+    @AssertTrue
+    public boolean isStatusDeConclusao() {
+        return status != StatusSessao.AGENDADA;
     }
 
     public LocalDateTime getDataHora() {

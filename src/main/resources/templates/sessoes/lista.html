@@ -45,8 +45,11 @@
                 <section>
                     <div class="cabecalho">
                         <h2>Sessões</h2>
-                        <a class="botao" th:if="${ficha.paciente.ativo}"
-                           th:href="@{/sessoes/paciente/{id}/nova(id=${ficha.paciente.id})}">Concluir sessão</a>
+                        <a class="botao" th:if="${ficha.aConcluir > 0}"
+                           th:href="@{/sessoes/paciente/{id}/concluir(id=${ficha.paciente.id})}"
+                           th:text="|Concluir sessão (${ficha.aConcluir})|"></a>
+                        <a class="botao secundario" th:if="${ficha.aConcluir == 0 and ficha.paciente.ativo}"
+                           th:href="@{/agenda/nova(paciente=${ficha.paciente.id})}">Marcar na agenda</a>
                     </div>
                     <p class="dica" th:if="${#lists.isEmpty(ficha.sessoes)}">Nenhuma sessão registrada.</p>
                     <!-- Filtro e ordem rodam no navegador (static/js/filtro-sessoes.js). -->

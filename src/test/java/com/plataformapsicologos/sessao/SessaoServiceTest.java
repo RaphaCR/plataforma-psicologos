@@ -9,6 +9,7 @@ import com.plataformapsicologos.psicologo.Psicologo;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockMultipartFile;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,6 +27,7 @@ class SessaoServiceTest {
     private static final Long OUTRO_PSICOLOGO = 2L;
     private static final Long PACIENTE = 10L;
     private static final Long SESSAO = 20L;
+    private static final LocalDateTime ONTEM = LocalDateTime.now().minusDays(1);
 
     private final SessaoRepository sessaoRepository = mock(SessaoRepository.class);
     private final DocumentoService documentoService = mock(DocumentoService.class);
@@ -36,36 +38,54 @@ class SessaoServiceTest {
     private final Paciente paciente = new Paciente(mock(Psicologo.class), "Ana", "52998224725");
 
     @Test
-    void concluiSemProntuario() {
-        when(pacienteService.buscar(PSICOLOGO, PACIENTE)).thenReturn(paciente);
-        when(sessaoRepository.save(any())).thenAnswer(chamada -> chamada.getArgument(0));
+    void concluiMantendoODiaDaAgendaSemProntuario() {
+        Sessao agendada = agendada(PACIENTE, ONTEM);
 
-        Sessao salva = service.concluir(PSICOLOGO, PACIENTE, SessaoForm.agora(), null);
+        service.concluir(PSICOLOGO, PACIENTE, ConclusaoForm.da(SESSAO), null);
 
-        assertEquals(StatusSessao.REALIZADA, salva.getStatus());
-        assertEquals(Sessao.DURACAO_PADRAO_MINUTOS, salva.getDuracaoMinutos());
+        assertEquals(StatusSessao.REALIZADA, agendada.getStatus());
+        assertEquals(ONTEM, agendada.getDataHora());
         verify(documentoService, never()).anexarProntuario(any(), any());
     }
 
     @Test
     void concluiComProntuario() {
-        when(pacienteService.buscar(PSICOLOGO, PACIENTE)).thenReturn(paciente);
-        when(sessaoRepository.save(any())).thenAnswer(chamada -> chamada.getArgument(0));
+        Sessao agendada = agendada(PACIENTE, ONTEM);
         MockMultipartFile arquivo = new MockMultipartFile("prontuario", "p.pdf", "application/pdf", new byte[] { 1 });
 
-        Sessao salva = service.concluir(PSICOLOGO, PACIENTE, SessaoForm.agora(), arquivo);
+        service.concluir(PSICOLOGO, PACIENTE, ConclusaoForm.da(SESSAO), arquivo);
 
-        verify(documentoService).anexarProntuario(salva, arquivo);
+        verify(documentoService).anexarProntuario(agendada, arquivo);
     }
 
     @Test
-    void naoRegistraSessaoDePacienteInativo() {
+    void naoConcluiAtendimentoFuturoNemDeOutroPaciente() {
+        Sessao futura = agendada(PACIENTE, LocalDateTime.now().plusDays(1));
+        assertThrows(SessaoNaoEncontradaException.class,
+                () -> service.concluir(PSICOLOGO, PACIENTE, ConclusaoForm.da(SESSAO), null));
+        assertEquals(StatusSessao.AGENDADA, futura.getStatus());
+
+        Sessao deOutro = agendada(99L, ONTEM);
+        assertThrows(SessaoNaoEncontradaException.class,
+                () -> service.concluir(PSICOLOGO, PACIENTE, ConclusaoForm.da(SESSAO), null));
+        assertEquals(StatusSessao.AGENDADA, deOutro.getStatus());
+    }
+
+    @Test
+    void naoConcluiDuasVezes() {
+        agendada(PACIENTE, ONTEM);
+        service.concluir(PSICOLOGO, PACIENTE, ConclusaoForm.da(SESSAO), null);
+
+        assertThrows(SessaoNaoEncontradaException.class,
+                () -> service.concluir(PSICOLOGO, PACIENTE, ConclusaoForm.da(SESSAO), null));
+    }
+
+    @Test
+    void naoPreparaSessaoNovaDePacienteInativo() {
         paciente.setAtivo(false);
         when(pacienteService.buscar(PSICOLOGO, PACIENTE)).thenReturn(paciente);
 
-        assertThrows(PacienteInativoException.class,
-                () -> service.concluir(PSICOLOGO, PACIENTE, SessaoForm.agora(), null));
-        verify(sessaoRepository, never()).save(any());
+        assertThrows(PacienteInativoException.class, () -> service.pacienteParaNovaSessao(PSICOLOGO, PACIENTE));
     }
 
     @Test
@@ -83,5 +103,13 @@ class SessaoServiceTest {
         assertThrows(SessaoNaoEncontradaException.class, () -> service.excluir(OUTRO_PSICOLOGO, SESSAO));
         verify(sessaoRepository, never()).delete(any());
         verify(documentoService, never()).soltarDaSessao(any());
+    }
+
+    private Sessao agendada(Long pacienteId, LocalDateTime inicio) {
+        Paciente dono = mock(Paciente.class);
+        when(dono.getId()).thenReturn(pacienteId);
+        Sessao sessao = new Sessao(dono, inicio, 50, StatusSessao.AGENDADA);
+        when(sessaoRepository.findByIdAndPacientePsicologoId(SESSAO, PSICOLOGO)).thenReturn(Optional.of(sessao));
+        return sessao;
     }
 }

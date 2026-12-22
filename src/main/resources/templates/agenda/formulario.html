@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo}">Atendimento</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+    <nav th:replace="~{fragmentos/menu :: menu('agenda')}"></nav>
+
+    <main>
+        <div class="cabecalho">
+            <div>
+                <h1 th:text="${titulo}"></h1>
+                <p class="dica" th:if="${paciente}" th:text="${paciente.nome}"></p>
+            </div>
+        </div>
+
+        <form class="cartao estreito" th:action="@{${acao}}" th:object="${agendamentoForm}" method="post">
+            <!-- Ao remarcar, o paciente não muda: só aparece no título. -->
+            <div class="campo" th:if="${paciente == null}">
+                <label for="pacienteId">Paciente</label>
+                <select id="pacienteId" name="pacienteId" required>
+                    <option value="">Escolha o paciente</option>
+                    <option th:each="p : ${pacientes}" th:value="${p.id}" th:text="${p.nome}"
+                            th:selected="${p.id == pacienteId}"></option>
+                </select>
+                <span class="dica" th:if="${#lists.isEmpty(pacientes)}">
+                    Nenhum paciente ativo. <a th:href="@{/pacientes}">Ver pacientes</a>
+                </span>
+            </div>
+            <div class="campo">
+                <label for="dataHora">Data e hora</label>
+                <input type="datetime-local" th:field="*{dataHora}" required>
+                <span class="erro" th:errors="*{dataHora}"></span>
+            </div>
+            <div class="campo">
+                <label for="duracaoMinutos">Duração (minutos)</label>
+                <input type="number" th:field="*{duracaoMinutos}" min="1" max="480" required>
+                <span class="erro" th:errors="*{duracaoMinutos}"></span>
+            </div>
+            <!-- Só ao marcar: remarcar muda um atendimento por vez. -->
+            <fieldset class="repeticao" th:if="${paciente == null}">
+                <legend>Repetir toda semana (opcional)</legend>
+                <div class="campo">
+                    <div class="dias-semana">
+                        <label class="caixa" th:each="d : ${diasDaSemana}">
+                            <input type="checkbox" name="diasDaSemana" th:value="${d.key.name()}"
+                                   th:checked="${agendamentoForm.diasDaSemana.contains(d.key)}">
+                            <span th:text="${d.value}"></span>
+                        </label>
+                    </div>
+                    <span class="dica">Mesmo horário em cada dia marcado, a partir da data acima. Sem marcar nada, é um atendimento só.</span>
+                </div>
+                <div class="campo">
+                    <label for="repetirAte">Repetir até</label>
+                    <input type="date" th:field="*{repetirAte}">
+                    <span class="erro" th:errors="*{repeticaoValida}"></span>
+                </div>
+            </fieldset>
+            <div class="acoes">
+                <button class="botao" type="submit">Salvar</button>
+                <a class="botao secundario" th:href="@{${voltar}}">Voltar</a>
+            </div>
+        </form>
+    </main>
+
+    <script th:src="@{/js/calendario.js}"></script>
+</body>
+</html>
